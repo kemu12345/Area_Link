@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --purple-primary: #9333ea;
+  --purple-secondary: #7c3aed;
+  --indigo-primary: #6366f1;
+  --indigo-secondary: #4f46e5;
+  
+  /* Premium Design System Colors */
+  --color-primary: 139 92 246; /* Purple-500 */
+  --color-primary-dark: 124 58 237; /* Purple-600 */
+  --color-primary-light: 167 139 250; /* Purple-400 */
+  --color-secondary: 99 102 241; /* Indigo-500 */
+  --color-accent: 236 72 153; /* Pink-500 */
+  --color-success: 34 197 94; /* Green-500 */
+  --color-warning: 251 146 60; /* Orange-400 */
+  --color-error: 239 68 68; /* Red-500 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #9333ea, #6366f1);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #7c3aed, #4f46e5);
+}
+
+/* Input focus styles */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+/* Animation for page transitions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Premium Component Styles */
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl;
+    @apply hover:from-purple-700 hover:to-indigo-700;
+    @apply transform transition-all duration-200;
+    @apply hover:scale-[1.02] hover:shadow-lg;
+    @apply active:scale-[0.98];
+  }
+  
+  .card-premium {
+    @apply bg-white rounded-2xl shadow-sm border border-gray-100;
+    @apply hover:shadow-xl transition-all duration-300;
+    @apply hover:-translate-y-1;
+  }
+  
+  .input-premium {
+    @apply w-full px-4 py-3 rounded-xl border-2 border-gray-200;
+    @apply text-gray-900 placeholder:text-gray-400;
+    @apply focus:ring-2 focus:ring-purple-500 focus:border-purple-500;
+    @apply outline-none transition-all duration-200;
+    @apply bg-white;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent;
+  }
+}

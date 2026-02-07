@@ -1,0 +1,190 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+// Helper function to get auth token
+const getAuthToken = () => {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("token");
+  }
+  return null;
+};
+
+// Helper function for API calls
+const apiCall = async (endpoint, options = {}) => {
+  const token = getAuthToken();
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "API request failed");
+  }
+
+  return data;
+};
+
+// Campaign APIs
+export const campaignsAPI = {
+  getAll: (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiCall(`/campaigns${queryString ? `?${queryString}` : ""}`);
+  },
+  getById: (id) => apiCall(`/campaigns/${id}`),
+  create: (formData) => {
+    const token = getAuthToken();
+    return fetch(`${API_BASE_URL}/campaigns`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    }).then((res) => res.json());
+  },
+  update: (id, formData) => {
+    const token = getAuthToken();
+    return fetch(`${API_BASE_URL}/campaigns/${id}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    }).then((res) => res.json());
+  },
+  delete: (id) => apiCall(`/campaigns/${id}`, { method: "DELETE" }),
+};
+
+// Donation APIs
+export const donationsAPI = {
+  create: (data) => apiCall("/donations", {
+    method: "POST",
+    body: JSON.stringify(data),
+  }),
+  getUserDonations: (userId) => apiCall(`/donations/user/${userId}`),
+  getCampaignDonations: (campaignId) => apiCall(`/donations/campaign/${campaignId}`),
+};
+
+// Payment APIs
+export const paymentsAPI = {
+  khalti: (data) => apiCall("/payments/khalti", {
+    method: "POST",
+    body: JSON.stringify(data),
+  }),
+  stripe: (data) => apiCall("/payments/stripe", {
+    method: "POST",
+    body: JSON.stringify(data),
+  }),
+  getStatus: (id) => apiCall(`/payments/${id}`),
+};
+
+// Impact APIs
+export const impactAPI = {
+  getAll: (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiCall(`/impact${queryString ? `?${queryString}` : ""}`);
+  },
+  getMyPosts: () => apiCall("/impact/my-posts"),
+  getById: (id) => apiCall(`/impact/${id}`),
+  create: (formData) => {
+    const token = getAuthToken();
+    return fetch(`${API_BASE_URL}/impact`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    }).then((res) => res.json());
+  },
+  update: (id, content) => {
+    const token = getAuthToken();
+    return fetch(`${API_BASE_URL}/impact/${id}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ content }),
+    }).then((res) => res.json());
+  },
+  delete: (id) => apiCall(`/impact/${id}`, { method: "DELETE" }),
+  toggleLike: (id) => apiCall(`/impact/${id}/like`, { method: "POST" }),
+  addComment: (id, content) => apiCall(`/impact/${id}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  }),
+  deleteComment: (postId, commentId) => apiCall(`/impact/${postId}/comments/${commentId}`, {
+    method: "DELETE",
+  }),
+};
+
+// Admin APIs
+export const adminAPI = {
+  getPendingNGOs: () => apiCall("/admin/pending-ngos"),
+  verifyNGO: (id, approved) => apiCall(`/admin/verify-ngo/${id}`, {
+    method: "POST",
+    body: JSON.stringify({ approved }),
+  }),
+  getCampaigns: () => {
+    return apiCall(`/admin/campaigns`);
+  },
+  deleteCampaign: (id) => apiCall(`/admin/campaigns/${id}`, {
+    method: "DELETE",
+  }),
+  getUsers: (role) => {
+    const query = role ? `?role=${role}` : "";
+    return apiCall(`/admin/users${query}`);
+  },
+  suspendUser: (id) => apiCall(`/admin/users/${id}/suspend`, {
+    method: "POST",
+  }),
+  getAnalytics: () => apiCall("/admin/analytics"),
+};
+
+// Auth APIs
+export const authAPI = {
+  signup: (formData) => {
+    return fetch(`${API_BASE_URL}/auth/signup`, {
+      method: "POST",
+      body: formData,
+    }).then((res) => res.json());
+  },
+  login: (data) => apiCall("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(data),
+  }),
+  getMe: () => apiCall("/auth/me"),
+};
+
+// Auth utilities for client-side token management
+export const authUtils = {
+  // Store auth token in localStorage
+  storeToken: (token) => {
+    localStorage.setItem('token', token);
+  },
+
+  // Get stored token
+  getToken: () => {
+    return localStorage.getItem('token');
+  },
+
+  // Remove stored token (logout)
+  removeToken: () => {
+    localStorage.removeItem('token');
+  },
+
+  // Check if user is logged in
+  isAuthenticated: () => {
+    return !!localStorage.getItem('token');
+  },
+};
+
