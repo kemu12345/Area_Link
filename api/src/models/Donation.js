@@ -5,7 +5,7 @@ const donationSchema = new mongoose.Schema(
     donor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false, // Allow null for guest donations
     },
     campaign: {
       type: mongoose.Schema.Types.ObjectId,
@@ -19,7 +19,7 @@ const donationSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["khalti", "stripe"],
+      enum: ["khalti"],
       required: true,
     },
     paymentId: {
@@ -28,8 +28,8 @@ const donationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Pending", "Completed", "Failed", "Refunded"],
-      default: "Pending",
+      enum: ["Completed"],
+      default: "Completed",
     },
     donorName: {
       type: String,
@@ -42,13 +42,7 @@ const donationSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-// Indexes
-donationSchema.index({ donor: 1 });
-donationSchema.index({ campaign: 1 });
-donationSchema.index({ status: 1 });
-
 module.exports = mongoose.model("Donation", donationSchema);
-

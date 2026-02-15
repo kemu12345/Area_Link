@@ -147,6 +147,10 @@ export const adminAPI = {
   suspendUser: (id) => apiCall(`/admin/users/${id}/suspend`, {
     method: "POST",
   }),
+  getImpactPosts: () => apiCall("/admin/impact-posts"),
+  deleteImpactPost: (id) => apiCall(`/admin/impact-posts/${id}`, {
+    method: "DELETE",
+  }),
   getAnalytics: () => apiCall("/admin/analytics"),
 };
 

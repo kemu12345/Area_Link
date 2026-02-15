@@ -10,6 +10,7 @@ export default function DonorProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [donations, setDonations] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("donations");
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
@@ -49,25 +50,39 @@ export default function DonorProfilePage() {
       phone: user.phone || ""
     });
 
-    // Mock donations data
-    setDonations([
-      {
-        id: 1,
-        campaign: "Emergency Food Relief for Flood Victims",
-        organization: "Hope Foundation Nepal",
-        amount: 1000,
-        date: "12/20/2025",
-        status: "Completed"
-      },
-      {
-        id: 2,
-        campaign: "School Supplies for Children",
-        organization: "Child Education Trust",
-        amount: 500,
-        date: "12/15/2025",
-        status: "Completed"
+    // Fetch user's donations from API
+    const fetchUserDonations = async () => {
+      try {
+        setLoading(true);
+        const token = localStorage.getItem("token");
+        
+        const response = await fetch("http://localhost:5000/api/donations/user", {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success && data.donations) {
+          setDonations(data.donations);
+        } else {
+          setDonations([]);
+        }
+      } catch (error) {
+        console.error("Error fetching donations:", error);
+        setDonations([]);
+      } finally {
+        setLoading(false);
       }
-    ]);
+    };
+
+    fetchUserDonations();
   }, [router]);
 
   const handleProfileUpdate = () => {
@@ -184,36 +199,73 @@ export default function DonorProfilePage() {
           {/* Donations Tab */}
           {activeTab === "donations" && (
             <div className="p-6">
-              {donations.length > 0 ? (
+              {loading ? (
+                <div className="text-center py-8">
+                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <p className="text-gray-600 mt-4">Loading donations...</p>
+                </div>
+              ) : donations.length > 0 ? (
                 <div className="space-y-4">
-                  {donations.map((donation) => (
-                    <div
+                  {donations.map((donation, index) => (
+                    <motion.div
                       key={donation.id}
-                      className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-all duration-300"
                     >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-lg font-bold text-gray-900 mb-1">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                             {donation.campaign}
                           </h3>
-                          <p className="text-gray-600 mb-2">{donation.organization}</p>
-                          <p className="text-sm text-gray-500">Donated on {donation.date}</p>
+                          <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
+                            <span className="flex items-center gap-1">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                              {donation.organization}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {donation.date}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
+                              {donation.paymentMethod}
+                            </span>
+                            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
+                              {donation.status}
+                            </span>
+                          </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-blue-600 mb-1">
+                          <div className="text-3xl font-bold text-blue-600 mb-1">
                             NPR {donation.amount.toLocaleString()}
                           </div>
-                          <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full">
-                            {donation.status}
-                          </span>
+                          <p className="text-sm text-gray-500">Donation Amount</p>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-gray-500 mb-4">No donations yet</p>
+                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No donations yet</h3>
+                  <p className="text-gray-600 mb-4">You haven't made any donations yet. Start making a difference today!</p>
                   <Link
                     href="/donor/dashboard"
                     className="inline-block px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition"

@@ -70,7 +70,7 @@ export default function DonorDashboard() {
             description: campaign.description,
             raised: campaign.raised || 0,
             goal: campaign.goal,
-            donors: campaign.donorsCount || 0,
+            donors: campaign.donors || 0,
             category: campaign.category,
           }));
           

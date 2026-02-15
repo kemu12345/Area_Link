@@ -1,55 +1,54 @@
-// Payment routes - defines API endpoints for payment processing
+// Khalti Payment Routes - Clean and minimal
 const express = require("express");
 const router = express.Router();
 const authenticate = require("../middleware/auth");
+const KhaltiService = require("../services/khaltiService");
 
-// Khalti payment endpoint
+// Initiate Khalti payment
 router.post("/khalti", authenticate, async (req, res) => {
   try {
-    // TODO: Implement Khalti payment integration
-    res.json({
-      success: true,
-      message: "Khalti payment endpoint - to be implemented",
-    });
+    const { campaignId, amount } = req.body;
+
+    if (!campaignId || !amount) {
+      return res.status(400).json({
+        success: false,
+        message: "Campaign ID and amount are required"
+      });
+    }
+
+    const result = await KhaltiService.initiatePayment(campaignId, amount, req.user);
+    res.json(result);
+
   } catch (error) {
-    console.error("Khalti payment error:", error);
+    console.error("Payment initiation error:", error);
     res.status(500).json({
       success: false,
-      message: "Error processing Khalti payment",
+      message: error.message || "Payment initiation failed"
     });
   }
 });
 
-// Stripe payment endpoint
-router.post("/stripe", authenticate, async (req, res) => {
+// Verify Khalti payment
+router.post("/verify/:transactionId", async (req, res) => {
   try {
-    // TODO: Implement Stripe payment integration
-    res.json({
-      success: true,
-      message: "Stripe payment endpoint - to be implemented",
-    });
-  } catch (error) {
-    console.error("Stripe payment error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Error processing Stripe payment",
-    });
-  }
-});
+    const { transactionId } = req.params;
+    const { pidx } = req.body;
 
-// Get payment status
-router.get("/:id", authenticate, async (req, res) => {
-  try {
-    // TODO: Implement payment status check
-    res.json({
-      success: true,
-      message: "Payment status endpoint - to be implemented",
-    });
+    if (!pidx) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing pidx"
+      });
+    }
+
+    const result = await KhaltiService.verifyPayment(transactionId, pidx, req.user || null);
+    res.json(result);
+
   } catch (error) {
-    console.error("Payment status error:", error);
+    console.error("Payment verification error:", error);
     res.status(500).json({
       success: false,
-      message: "Error checking payment status",
+      message: error.message || "Payment verification failed"
     });
   }
 });

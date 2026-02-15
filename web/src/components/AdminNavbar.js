@@ -68,7 +68,7 @@ export default function AdminNavbar() {
 
           {/* Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1">
-            {["dashboard", "verify", "campaigns", "analytics", "users"].map(
+            {["dashboard", "verify", "campaigns", "impact", "analytics", "users"].map(
               (item) => {
                 const path = `/admin/${item}`;
                 return (
@@ -78,7 +78,7 @@ export default function AdminNavbar() {
                     className={getNavLinkClass(path)}
                   >
                     <span className="capitalize">
-                      {item.replace("verify", "Verify NGOs")}
+                      {item.replace("verify", "Verify NGOs").replace("impact", "Impact Posts")}
                     </span>
                     {isActive(path) && (
                       <motion.div

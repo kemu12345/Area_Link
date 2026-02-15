@@ -142,7 +142,7 @@ export default function CampaignDetailPage() {
     date: new Date(campaign.createdAt).toLocaleDateString(),
     raised: campaign.raised || 0,
     goal: campaign.goal,
-    donors: campaign.donorsCount || 0,
+    donors: campaign.donors || 0,
   };
 
   const percentage = Math.round((transformedCampaign.raised / transformedCampaign.goal) * 100);
@@ -248,44 +248,13 @@ export default function CampaignDetailPage() {
                 </p>
               </div>
 
-              {/* Quick Amount Buttons */}
-              <div className="mb-4">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Quick Amount</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {[500, 1000, 2500, 5000].map((amount) => (
-                    <button
-                      key={amount}
-                      className="flex-1 px-3 py-2 text-sm border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 transition"
-                    >
-                      NPR {amount}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Donate Button */}
               <button
                 onClick={() => router.push(`/donor/campaigns/${campaign._id}/payment`)}
-                className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl mb-4"
+                className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 Donate Now
               </button>
-
-              {/* Share Options */}
-              <div className="border-t border-gray-200 pt-4">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Share this campaign</p>
-                <div className="flex gap-2">
-                  <button className="flex-1 px-3 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition">
-                    Facebook
-                  </button>
-                  <button className="flex-1 px-3 py-2 bg-sky-500 text-white rounded-lg text-sm hover:bg-sky-600 transition">
-                    Twitter
-                  </button>
-                  <button className="flex-1 px-3 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600 transition">
-                    WhatsApp
-                  </button>
-                </div>
-              </div>
             </div>
 
             {/* Campaign Info */}

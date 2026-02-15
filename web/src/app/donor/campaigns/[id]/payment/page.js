@@ -13,6 +13,7 @@ export default function PaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState("khalti");
   const [campaign, setCampaign] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [processingPayment, setProcessingPayment] = useState(false);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -34,6 +35,12 @@ export default function PaymentPage() {
       router.push("/auth/login");
       return;
     }
+
+    // Load Khalti checkout script
+    const script = document.createElement('script');
+    script.src = 'https://khalti.s3.ap-south-1.amazonaws.com/KhaltiCheckout/khalticheckout.js';
+    script.async = true;
+    document.body.appendChild(script);
 
     // Fetch campaign details from API
     const fetchCampaign = async () => {
@@ -60,27 +67,86 @@ export default function PaymentPage() {
     fetchCampaign();
   }, [params.id]);
 
-  const handleDonate = async () => {
-    setLoading(true);
+  const initiateKhaltiPayment = async () => {
+    if (amount < 1) {
+      alert("Please enter a valid donation amount");
+      return;
+    }
+
+    setProcessingPayment(true);
     try {
       const paymentData = {
         campaignId: params.id,
-        amount,
-        paymentMethod: paymentMethod,
-        token: `mock_${Date.now()}`, // Replace with actual payment token
-        paymentIntentId: paymentMethod === "stripe" ? `pi_${Date.now()}` : undefined,
+        amount: amount,
+        paymentMethod: "khalti"
       };
 
-      const response = paymentMethod === "khalti" 
-        ? await paymentsAPI.khalti(paymentData)
-        : await paymentsAPI.stripe(paymentData);
+      const response = await paymentsAPI.khalti(paymentData);
 
-      if (response.success) {
-        alert(`Payment of NPR ${amount} processed successfully!`);
+      if (response.success && response.data?.payment_url) {
+        // Redirect to Khalti payment page
+        window.location.href = response.data.payment_url;
+      } else {
+        throw new Error(response.message || "Failed to initiate payment");
+      }
+    } catch (error) {
+      console.error("Payment initiation error:", error);
+      alert(`Payment failed: ${error.message}`);
+    } finally {
+      setProcessingPayment(false);
+    }
+  };
+
+  const handleDonate = async () => {
+    if (paymentMethod === "khalti") {
+      await initiateKhaltiPayment();
+    } else {
+      // Handle other payment methods (Stripe placeholder)
+      alert("Please use Khalti for now. Other payment methods coming soon.");
+    }
+  };
+
+  // Check if returning from Khalti payment
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const transactionId = urlParams.get('transaction_id');
+    const pidx = urlParams.get('pidx');
+    
+    if (transactionId && pidx) {
+      // User is returning from Khalti payment
+      verifyPayment(transactionId, pidx);
+    }
+  }, []);
+
+  const verifyPayment = async (transactionId, pidx) => {
+    try {
+      setLoading(true);
+      
+      // Call the actual verification API endpoint
+      const response = await fetch(`http://localhost:5000/api/payments/verify/${transactionId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          pidx: pidx,
+          transaction_id: transactionId
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert(`Payment successful! Your donation of NPR ${data.data.amount} has been recorded.`);
+        router.push(`/donor/campaigns/${params.id}`);
+      } else {
+        alert(`Payment verification failed: ${data.message}`);
         router.push(`/donor/campaigns/${params.id}`);
       }
     } catch (error) {
-      alert(`Payment failed: ${error.message}`);
+      console.error("Payment verification error:", error);
+      alert("Payment verification failed. Please contact support.");
+      router.push(`/donor/campaigns/${params.id}`);
     } finally {
       setLoading(false);
     }
@@ -108,6 +174,9 @@ export default function PaymentPage() {
             <p className="text-gray-600">
               Supporting: <span className="font-semibold">{campaign?.title}</span>
             </p>
+            <p className="text-sm text-gray-500 mt-1">
+              Organization: <span className="font-medium">{campaign?.organization}</span>
+            </p>
           </div>
 
           {/* Donation Amount */}
@@ -121,6 +190,7 @@ export default function PaymentPage() {
               onChange={(e) => setAmount(parseInt(e.target.value) || 0)}
               className="w-full rounded-xl border-2 border-gray-200 px-4 py-4 text-2xl font-bold text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white"
               placeholder="500"
+              min="1"
             />
             <div className="flex gap-3 mt-3">
               {[500, 1000, 2500, 5000, 10000].map((amt) => (
@@ -159,7 +229,8 @@ export default function PaymentPage() {
                   </div>
                   <div className="text-left">
                     <div className="font-semibold text-gray-900">Khalti</div>
-                    <div className="text-sm text-gray-600">Mobile Wallet</div>
+                    <div className="text-sm text-gray-600">Mobile Wallet & Banking</div>
+                    <div className="text-xs text-green-600 font-medium">✓ Recommended</div>
                   </div>
                 </div>
               </button>
@@ -168,8 +239,9 @@ export default function PaymentPage() {
                 className={`p-6 rounded-xl border-2 transition ${
                   paymentMethod === "stripe"
                     ? "border-blue-600 bg-blue-50"
-                    : "border-gray-200 hover:border-gray-300"
+                    : "border-gray-200 hover:border-gray-300 opacity-60"
                 }`}
+                disabled
               >
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
@@ -178,6 +250,7 @@ export default function PaymentPage() {
                   <div className="text-left">
                     <div className="font-semibold text-gray-900">Stripe</div>
                     <div className="text-sm text-gray-600">Card Payment</div>
+                    <div className="text-xs text-orange-600 font-medium">Coming Soon</div>
                   </div>
                 </div>
               </button>
@@ -191,6 +264,10 @@ export default function PaymentPage() {
               <div className="flex justify-between">
                 <span className="text-gray-600">Campaign</span>
                 <span className="font-semibold text-gray-900">{campaign?.title}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Organization</span>
+                <span className="font-semibold text-gray-900">{campaign?.organization}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">Donation Amount</span>
@@ -212,17 +289,28 @@ export default function PaymentPage() {
           {/* Donate Button */}
           <motion.button
             onClick={handleDonate}
-            disabled={loading || amount < 1}
-            whileHover={{ scale: loading || amount < 1 ? 1 : 1.02 }}
-            whileTap={{ scale: loading || amount < 1 ? 1 : 0.98 }}
+            disabled={loading || processingPayment || amount < 1}
+            whileHover={{ scale: (loading || processingPayment || amount < 1) ? 1 : 1.02 }}
+            whileTap={{ scale: (loading || processingPayment || amount < 1) ? 1 : 0.98 }}
             className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed text-lg"
           >
-            {loading ? "Processing..." : `Donate NPR ${amount.toLocaleString()}`}
+            {processingPayment ? "Redirecting to Khalti..." : 
+             loading ? "Processing..." : 
+             `Donate NPR ${amount.toLocaleString()}`}
           </motion.button>
 
-          <p className="text-center text-sm text-gray-500 mt-6">
-            Your donation is secure and will be processed securely through {paymentMethod === "khalti" ? "Khalti" : "Stripe"}
-          </p>
+          <div className="mt-6 space-y-3">
+            <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
+              <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 0116 0zm-3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 0l-2 2a1 1 0 001.414 1.414L9 12.414l2.293 2.293a1 1 0 001.414-1.414l-2-2z" clipRule="evenodd" />
+              </svg>
+              <span>Secure payment powered by Khalti</span>
+            </div>
+            <p className="text-center text-xs text-gray-500">
+              Your donation is secure and will be processed through Khalti's trusted payment gateway.
+              After successful payment, you will be redirected back to the campaign page.
+            </p>
+          </div>
         </motion.div>
       </div>
     </div>

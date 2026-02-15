@@ -265,6 +265,53 @@ router.delete("/users/:id", authenticate, isAdmin, async (req, res) => {
   }
 });
 
+// GET /api/admin/impact-posts - Get all impact posts
+router.get("/impact-posts", authenticate, isAdmin, async (req, res) => {
+  try {
+    const impactPosts = await ImpactPost.find()
+      .populate("ngo", "organizationName email verified")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      impactPosts,
+    });
+  } catch (error) {
+    console.error("Get admin impact posts error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error fetching impact posts",
+    });
+  }
+});
+
+// DELETE /api/admin/impact-posts/:id - Delete impact post
+router.delete("/impact-posts/:id", authenticate, isAdmin, async (req, res) => {
+  try {
+    const impactPost = await ImpactPost.findById(req.params.id);
+
+    if (!impactPost) {
+      return res.status(404).json({
+        success: false,
+        message: "Impact post not found",
+      });
+    }
+
+    await ImpactPost.findByIdAndDelete(req.params.id);
+
+    res.json({
+      success: true,
+      message: "Impact post deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete impact post error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error deleting impact post",
+    });
+  }
+});
+
 // GET /api/admin/analytics - Get platform analytics
 router.get("/analytics", authenticate, isAdmin, async (req, res) => {
   try {
