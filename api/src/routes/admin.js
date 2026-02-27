@@ -322,17 +322,90 @@ router.get("/analytics", authenticate, isAdmin, async (req, res) => {
       role: "ngo",
       isVerified: true,
     });
+    const pendingVerifications = await User.countDocuments({
+      role: "ngo",
+      isVerified: false,
+    });
     const totalCampaigns = await Campaign.countDocuments();
     const activeCampaigns = await Campaign.countDocuments({ status: "Active" });
 
     const donations = await Donation.find({ status: "Completed" });
     const totalDonations = donations.reduce((sum, d) => sum + d.amount, 0);
 
+    // Monthly donations for the last 6 months
+    const monthlyDonations = await Donation.aggregate([
+      {
+        $match: {
+          status: "Completed",
+          createdAt: { $gte: new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000) }
+        }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+          amount: { $sum: "$amount" },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+
+    // NGO performance - top NGOs by total raised
+    const ngoPerformance = await Campaign.aggregate([
+      { $match: { status: "Active" } },
+      {
+        $group: {
+          _id: "$ngo",
+          totalRaised: { $sum: "$raised" },
+          campaignCount: { $sum: 1 }
+        }
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "ngoInfo"
+        }
+      },
+      { $unwind: "$ngoInfo" },
+      {
+        $project: {
+          organizationName: "$ngoInfo.organizationName",
+          totalRaised: 1,
+          campaignCount: 1
+        }
+      },
+      { $sort: { totalRaised: -1 } },
+      { $limit: 10 }
+    ]);
+
+    // Campaign categories distribution
+    const categoryDistribution = await Campaign.aggregate([
+      { $match: { status: "Active" } },
+      {
+        $group: {
+          _id: "$category",
+          count: { $sum: 1 },
+          totalRaised: { $sum: "$raised" }
+        }
+      },
+      { $sort: { count: -1 } }
+    ]);
+
     // Top campaigns
     const topCampaigns = await Campaign.find({ status: "Active" })
       .sort({ raised: -1 })
       .limit(5)
-      .select("title raised");
+      .select("title raised goal")
+      .populate("ngo", "organizationName");
+
+    // Recent activity
+    const recentActivity = await Donation.find({ status: "Completed" })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .populate("campaign", "title")
+      .populate("donor", "name");
 
     res.json({
       success: true,
@@ -341,10 +414,19 @@ router.get("/analytics", authenticate, isAdmin, async (req, res) => {
         totalDonors,
         totalNGOs,
         verifiedNGOs,
+        pendingVerifications,
         totalCampaigns,
         activeCampaigns,
         totalDonations,
         topCampaigns,
+        monthlyDonations: monthlyDonations.map(m => ({
+          month: new Date(m._id + "-01").toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          amount: m.amount,
+          count: m.count
+        })),
+        ngoPerformance,
+        categoryDistribution,
+        recentActivity
       },
     });
   } catch (error) {

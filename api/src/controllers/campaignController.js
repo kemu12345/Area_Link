@@ -6,6 +6,7 @@ const {
   createCampaign,
   updateCampaign,
   deleteCampaign,
+  getMyStats,
 } = require("../services/campaignService");
 
 // GET /api/campaigns - Get all campaigns (public)
@@ -156,10 +157,27 @@ const deleteCampaignController = async (req, res) => {
   }
 };
 
+// GET /api/campaigns/my-stats - Get NGO's statistics
+const getMyStatsController = async (req, res) => {
+  try {
+    const ngoId = req.user._id;
+    const result = await getMyStats(ngoId);
+    
+    res.json(result);
+  } catch (error) {
+    console.error("Get NGO stats error:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message || "Error fetching NGO statistics",
+    });
+  }
+};
+
 module.exports = {
   getAllCampaignsController,
   getCampaignByIdController,
   createCampaignController,
   updateCampaignController,
   deleteCampaignController,
+  getMyStatsController,
 };

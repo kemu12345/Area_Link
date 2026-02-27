@@ -62,6 +62,7 @@ export const campaignsAPI = {
     }).then((res) => res.json());
   },
   delete: (id) => apiCall(`/campaigns/${id}`, { method: "DELETE" }),
+  getMyStats: () => apiCall("/campaigns/my-stats"),
 };
 
 // Donation APIs

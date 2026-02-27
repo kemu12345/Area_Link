@@ -9,10 +9,14 @@ const {
   createCampaignController,
   updateCampaignController,
   deleteCampaignController,
+  getMyStatsController,
 } = require("../controllers/campaignController");
 
 // GET /api/campaigns - Get all campaigns (public)
 router.get("/", getAllCampaignsController);
+
+// GET /api/campaigns/my-stats - Get NGO's statistics
+router.get("/my-stats", authenticate, getMyStatsController);
 
 // GET /api/campaigns/:id - Get single campaign
 router.get("/:id", getCampaignByIdController);

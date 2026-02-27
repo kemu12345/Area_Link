@@ -264,6 +264,53 @@ const deleteCampaign = async (campaignId, userId, userRole) => {
   }
 };
 
+// Get NGO statistics
+const getMyStats = async (ngoId) => {
+  try {
+    // Get all campaigns for this NGO
+    const campaigns = await Campaign.find({ ngo: ngoId });
+    
+    // Calculate statistics
+    const activeCampaigns = campaigns.filter(c => c.status === "Active").length;
+    const totalRaised = campaigns.reduce((sum, c) => sum + (c.raised || 0), 0);
+    
+    // Get unique donor count for this NGO's campaigns
+    const campaignIds = campaigns.map(c => c._id);
+    const donations = await Donation.find({ 
+      campaign: { $in: campaignIds },
+      status: "Completed"
+    });
+    const uniqueDonors = new Set(donations.map(d => d.donor?.toString())).size;
+    
+    // Get recent campaigns (last 3)
+    const recentCampaigns = campaigns
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 3)
+      .map(c => ({
+        id: c._id,
+        title: c.title,
+        raised: c.raised || 0,
+        goal: c.goal,
+        donors: c.donors || 0,
+        status: c.status,
+        createdAt: c.createdAt
+      }));
+
+    return {
+      success: true,
+      stats: {
+        activeCampaigns,
+        totalRaised,
+        totalDonors: uniqueDonors,
+        recentCampaigns
+      }
+    };
+  } catch (error) {
+    console.error("Get NGO stats error:", error);
+    throw new Error("Error fetching NGO statistics");
+  }
+};
+
 module.exports = {
   getAllCampaigns,
   getCampaignById,
@@ -271,4 +318,5 @@ module.exports = {
   createCampaign,
   updateCampaign,
   deleteCampaign,
+  getMyStats,
 };
