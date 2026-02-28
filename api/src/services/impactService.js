@@ -1,13 +1,17 @@
 // Impact service - handles all impact post business logic
 const ImpactPost = require("../models/ImpactPost");
-const path = require("path");
+const {
+  createLikeNotification,
+  createCommentNotification,
+} = require("./notificationService");
+const { deleteImpactImages } = require("../utils/fileUtil");
 const fs = require("fs");
 
 // Get all impact posts for donors (public view)
 const getAllImpactPosts = async (search, ngoId) => {
   try {
     const query = {};
-    
+
     if (ngoId) {
       query.ngo = ngoId;
     }
@@ -23,7 +27,9 @@ const getAllImpactPosts = async (search, ngoId) => {
       impactPosts = impactPosts.filter(
         (post) =>
           post.content.toLowerCase().includes(search.toLowerCase()) ||
-          post.ngo.organizationName.toLowerCase().includes(search.toLowerCase())
+          post.ngo.organizationName
+            .toLowerCase()
+            .includes(search.toLowerCase()),
       );
     }
 
@@ -84,7 +90,9 @@ const validateNGOPermissions = (user) => {
   }
 
   if (!user.isVerified) {
-    throw new Error("Your NGO account must be verified by admin to create impact posts. Please wait for verification.");
+    throw new Error(
+      "Your NGO account must be verified by admin to create impact posts. Please wait for verification.",
+    );
   }
 };
 
@@ -94,7 +102,7 @@ const processImpactImages = async (files) => {
     return [];
   }
 
-  const imagePaths = files.map(file => {
+  const imagePaths = files.map((file) => {
     // Return the relative path that can be accessed via API
     return `/uploads/impact/${file.filename}`;
   });
@@ -116,15 +124,15 @@ const createImpactPost = async (userId, impactData, imageFiles) => {
   try {
     // Process images
     const images = await processImpactImages(imageFiles);
-    
+
     // Prepare data
     const impactDataToSave = prepareImpactData(userId, impactData, images);
-    
+
     // Create impact post
     const impactPost = new ImpactPost(impactDataToSave);
     const savedImpactPost = await impactPost.save();
     await savedImpactPost.populate([
-      { path: "ngo", select: "organizationName email verified" }
+      { path: "ngo", select: "organizationName email verified" },
     ]);
 
     return {
@@ -147,10 +155,7 @@ const checkImpactPostOwnership = async (postId, userId, userRole) => {
   }
 
   // Check permissions
-  if (
-    userRole !== "admin" &&
-    impactPost.ngo.toString() !== userId.toString()
-  ) {
+  if (userRole !== "admin" && impactPost.ngo.toString() !== userId.toString()) {
     throw new Error("Not authorized to modify this impact post");
   }
 
@@ -158,26 +163,32 @@ const checkImpactPostOwnership = async (postId, userId, userRole) => {
 };
 
 // Update impact post
-const updateImpactPost = async (postId, userId, userRole, updateData, imageFiles) => {
+const updateImpactPost = async (
+  postId,
+  userId,
+  userRole,
+  updateData,
+  imageFiles,
+) => {
   try {
     // Check ownership
     const impactPost = await checkImpactPostOwnership(postId, userId, userRole);
-    
+
     // For impact posts, we only allow updating content, not images
     // Images should remain as they were originally uploaded
-    const dataToUpdate = { 
-      content: updateData.content 
+    const dataToUpdate = {
+      content: updateData.content,
     };
 
     // Update impact post
     const updatedImpactPost = await ImpactPost.findByIdAndUpdate(
       postId,
       dataToUpdate,
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).populate([
       { path: "ngo", select: "organizationName email verified" },
       { path: "likes.user", select: "name firstName lastName" },
-      { path: "comments.user", select: "name firstName lastName" }
+      { path: "comments.user", select: "name firstName lastName" },
     ]);
 
     return {
@@ -196,12 +207,12 @@ const deleteImpactPost = async (postId, userId, userRole) => {
   try {
     // Check ownership and get post details
     const impactPost = await checkImpactPostOwnership(postId, userId, userRole);
-    
+
     // Delete images from filesystem
     if (impactPost.images && impactPost.images.length > 0) {
       await deleteImpactImages(impactPost.images);
     }
-    
+
     // Delete impact post
     await ImpactPost.findByIdAndDelete(postId);
 
@@ -224,7 +235,7 @@ const toggleLikeImpactPost = async (postId, userId) => {
     }
 
     const existingLikeIndex = impactPost.likes.findIndex(
-      (like) => like.user.toString() === userId.toString()
+      (like) => like.user.toString() === userId.toString(),
     );
 
     if (existingLikeIndex > -1) {
@@ -235,6 +246,14 @@ const toggleLikeImpactPost = async (postId, userId) => {
       // Like
       impactPost.likes.push({ user: userId });
       impactPost.likesCount += 1;
+
+      // Create notification for NGO (only when liking, not unliking)
+      try {
+        await createLikeNotification(impactPost.ngo, postId, userId);
+      } catch (notificationError) {
+        console.error("Failed to create like notification:", notificationError);
+        // Don't fail the like operation if notification fails
+      }
     }
 
     await impactPost.save();
@@ -264,6 +283,17 @@ const addCommentToImpactPost = async (postId, userId, content) => {
     impactPost.comments.push({ user: userId, content });
     impactPost.commentsCount += 1;
 
+    // Create notification for NGO
+    try {
+      await createCommentNotification(impactPost.ngo, postId, userId);
+    } catch (notificationError) {
+      console.error(
+        "Failed to create comment notification:",
+        notificationError,
+      );
+      // Don't fail the comment operation if notification fails
+    }
+
     await impactPost.save();
     await impactPost.populate("comments.user", "name firstName lastName");
 
@@ -282,7 +312,12 @@ const addCommentToImpactPost = async (postId, userId, content) => {
 };
 
 // Delete comment from impact post
-const deleteCommentFromImpactPost = async (postId, commentId, userId, userRole) => {
+const deleteCommentFromImpactPost = async (
+  postId,
+  commentId,
+  userId,
+  userRole,
+) => {
   try {
     const impactPost = await ImpactPost.findById(postId);
     if (!impactPost) {
@@ -295,7 +330,7 @@ const deleteCommentFromImpactPost = async (postId, commentId, userId, userRole) 
     }
 
     // Check permissions (user can delete their own comment, NGO can delete any comment on their post, admin can delete any comment)
-    const canDelete = 
+    const canDelete =
       comment.user.toString() === userId.toString() ||
       impactPost.ngo.toString() === userId.toString() ||
       userRole === "admin";
@@ -320,27 +355,6 @@ const deleteCommentFromImpactPost = async (postId, commentId, userId, userRole) 
   }
 };
 
-// Delete images from filesystem when post is deleted
-const deleteImpactImages = async (imagePaths) => {
-  if (!imagePaths || imagePaths.length === 0) {
-    return;
-  }
-
-  const deletePromises = imagePaths.map(imagePath => {
-    const fullPath = path.join(__dirname, "..", imagePath);
-    return new Promise((resolve) => {
-      fs.unlink(fullPath, (err) => {
-        if (err) {
-          console.log("Failed to delete image:", fullPath, err.message);
-        }
-        resolve();
-      });
-    });
-  });
-
-  await Promise.all(deletePromises);
-};
-
 module.exports = {
   getAllImpactPosts,
   getNGOImpactPosts,
@@ -352,5 +366,4 @@ module.exports = {
   toggleLikeImpactPost,
   addCommentToImpactPost,
   deleteCommentFromImpactPost,
-  deleteImpactImages,
 };

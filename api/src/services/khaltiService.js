@@ -1,6 +1,9 @@
 const axios = require("axios");
-const Donation = require("../models/Donation");
 const Campaign = require("../models/Campaign");
+const Donation = require("../models/Donation");
+const { createDonationNotification } = require("./notificationService");
+const { fileToBase64, cleanupFileAfterConversion } = require("../utils/fileUtil");
+const path = require("path");
 
 class KhaltiService {
   /**
@@ -156,6 +159,19 @@ class KhaltiService {
         donors: existingDonation ? 0 : 1 // Only increment if first-time donor
       }
     });
+
+    // Create notification for NGO
+    try {
+      await createDonationNotification(
+        campaign.ngo,
+        campaignId,
+        donorId,
+        paymentData.total_amount / 100
+      );
+    } catch (notificationError) {
+      console.error("Failed to create donation notification:", notificationError);
+      // Don't fail the payment if notification fails
+    }
 
     return {
       success: true,

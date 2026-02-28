@@ -14,6 +14,7 @@ const donationRoutes = require("./src/routes/donations");
 const impactRoutes = require("./src/routes/impact");
 const adminRoutes = require("./src/routes/admin");
 const paymentRoutes = require("./src/routes/payments");
+const notificationRoutes = require("./src/routes/notifications");
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/impact", impactRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
