@@ -2,7 +2,8 @@
 const express = require("express");
 const router = express.Router();
 const upload = require("../middleware/upload");
-const { signup, login } = require("../controllers/authController");
+const authenticate = require("../middleware/auth");
+const { signup, login, changePassword } = require("../controllers/authController");
 
 // @route   POST /api/auth/signup
 // @desc    Register a new user (Donor or NGO)
@@ -13,5 +14,10 @@ router.post("/signup", upload.single("panPhoto"), signup);
 // @desc    Login user
 // @access  Public
 router.post("/login", login);
+
+// @route   PUT /api/auth/change-password
+// @desc    Change user password
+// @access  Private
+router.put("/change-password", authenticate, changePassword);
 
 module.exports = router;

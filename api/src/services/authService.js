@@ -199,6 +199,56 @@ const generateLoginResponse = (user) => {
   };
 };
 
+// Change user password
+const changePassword = async (userId, currentPassword, newPassword) => {
+  try {
+    // Find user by ID
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new Error("User not found.");
+    }
+
+    // Verify current password
+    let isCurrentPasswordValid = false;
+    
+    // Try bcrypt comparison first (for new users)
+    try {
+      isCurrentPasswordValid = await user.comparePassword(currentPassword);
+    } catch (error) {
+      // If bcrypt fails, try plain text comparison (for old users)
+      isCurrentPasswordValid = (currentPassword === user.password);
+    }
+    
+    if (!isCurrentPasswordValid) {
+      throw new Error("Current password is incorrect.");
+    }
+
+    // Check if new password is same as current
+    let isNewPasswordSame = false;
+    try {
+      isNewPasswordSame = await user.comparePassword(newPassword);
+    } catch (error) {
+      isNewPasswordSame = (newPassword === user.password);
+    }
+    
+    if (isNewPasswordSame) {
+      throw new Error("New password cannot be the same as current password.");
+    }
+
+    // Update password (will be hashed by the pre-save hook)
+    user.password = newPassword;
+    await user.save();
+
+    return {
+      success: true,
+      message: "Password changed successfully!",
+    };
+  } catch (error) {
+    console.error("Change password error:", error);
+    throw error;
+  }
+};
+
 module.exports = {
   validateUserInput,
   checkUserExists,
@@ -208,4 +258,5 @@ module.exports = {
   generateUserResponse,
   verifyLoginCredentials,
   generateLoginResponse,
+  changePassword,
 };

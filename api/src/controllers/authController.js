@@ -8,6 +8,7 @@ const {
   generateUserResponse,
   verifyLoginCredentials,
   generateLoginResponse,
+  changePassword,
 } = require("../services/authService");
 
 // @route   POST /api/auth/signup
@@ -100,7 +101,50 @@ const login = async (req, res) => {
   }
 };
 
+// @route   PUT /api/auth/change-password
+// @desc    Change user password
+// @access  Private
+const changePasswordController = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+
+    // Validate input
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All password fields are required.",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New passwords do not match.",
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters long.",
+      });
+    }
+
+    // Change password
+    const result = await changePassword(req.user._id, currentPassword, newPassword);
+    
+    res.json(result);
+  } catch (error) {
+    console.error("Change password error:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message || "Server error during password change.",
+    });
+  }
+};
+
 module.exports = {
   signup,
   login,
+  changePassword: changePasswordController,
 };
