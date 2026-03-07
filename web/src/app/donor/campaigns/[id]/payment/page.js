@@ -14,6 +14,8 @@ export default function PaymentPage() {
   const [campaign, setCampaign] = useState(null);
   const [loading, setLoading] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -69,11 +71,16 @@ export default function PaymentPage() {
 
   const initiateKhaltiPayment = async () => {
     if (amount < 1) {
-      alert("Please enter a valid donation amount");
+      setError("Please enter a valid donation amount");
+      setSuccess("");
       return;
     }
 
+    // Clear previous messages
+    setError("");
+    setSuccess("");
     setProcessingPayment(true);
+
     try {
       const paymentData = {
         campaignId: params.id,
@@ -87,11 +94,26 @@ export default function PaymentPage() {
         // Redirect to Khalti payment page
         window.location.href = response.data.payment_url;
       } else {
-        throw new Error(response.message || "Failed to initiate payment");
+        // Handle API error response
+        let errorMessage = "Payment failed. Please try again.";
+        
+        if (response.message) {
+          errorMessage = response.message;
+        }
+        
+        setError(errorMessage);
       }
     } catch (error) {
       console.error("Payment initiation error:", error);
-      alert(`Payment failed: ${error.message}`);
+      
+      // Handle network or other errors
+      let errorMessage = "Network error. Please check your connection and try again.";
+      
+      if (error.message.includes("Failed to fetch")) {
+        errorMessage = "Unable to connect to payment service. Please try again later.";
+      }
+      
+      setError(errorMessage);
     } finally {
       setProcessingPayment(false);
     }
@@ -178,6 +200,48 @@ export default function PaymentPage() {
               Organization: <span className="font-medium">{campaign?.organization}</span>
             </p>
           </div>
+
+          {/* Error and Success Messages */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700"
+            >
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p className="font-semibold">Payment Issue</p>
+                  <p className="text-sm mt-1">{error}</p>
+                  {error.includes("only needs NPR") && (
+                    <p className="text-sm mt-2 text-red-600">
+                      Please adjust your donation amount and try again.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {success && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700"
+            >
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p className="font-semibold">Success</p>
+                  <p className="text-sm mt-1">{success}</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
 
           {/* Donation Amount */}
           <div className="mb-8">

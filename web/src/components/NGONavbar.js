@@ -1,8 +1,9 @@
 "use client";
+import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Notifications from "./Notifications";
 
 export default function NGONavbar() {
   const router = useRouter();
@@ -65,6 +66,7 @@ export default function NGONavbar() {
               { name: "Dashboard", path: "/ngo/dashboard" },
               { name: "Campaigns", path: "/ngo/campaigns" },
               { name: "Impact Stories", path: "/ngo/impact" },
+              { name: "Profile", path: "/ngo/profile" },
             ].map((link) => (
               <div key={link.path} className="relative">
                 <Link href={link.path} className={getNavLinkClass(link.path)}>
@@ -112,6 +114,9 @@ export default function NGONavbar() {
               </svg>
               <span>Create</span>
             </Link>
+
+            {/* Notifications */}
+            <Notifications />
 
             <button
               onClick={() => setShowLogoutConfirm(true)}

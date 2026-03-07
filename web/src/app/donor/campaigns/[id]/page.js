@@ -236,25 +236,38 @@ export default function CampaignDetailPage() {
                 <div className="w-full bg-gray-200 rounded-full h-2.5">
                   <div 
                     className={`h-2.5 rounded-full ${
+                      percentage >= 100 ? "bg-green-600" :
                       percentage >= 75 ? "bg-green-500" :
                       percentage >= 50 ? "bg-blue-500" :
                       "bg-blue-400"
                     }`}
-                    style={{ width: `${percentage}%` }}
+                    style={{ width: `${Math.min(percentage, 100)}%` }}
                   ></div>
                 </div>
                 <p className="text-xs text-gray-600 mt-1">
                   {transformedCampaign.donors} donors • {percentage}% funded
+                  {percentage >= 100 && (
+                    <span className="ml-2 text-green-600 font-semibold">• Goal Reached!</span>
+                  )}
+                  {percentage >= 90 && percentage < 100 && (
+                    <span className="ml-2 text-orange-600 font-semibold">• Almost there!</span>
+                  )}
                 </p>
               </div>
 
               {/* Donate Button */}
-              <button
-                onClick={() => router.push(`/donor/campaigns/${campaign._id}/payment`)}
-                className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl"
-              >
-                Donate Now
-              </button>
+              {transformedCampaign.status === 'Completed' ? (
+                <div className="w-full py-4 bg-gray-400 text-white font-semibold rounded-lg cursor-not-allowed opacity-75 text-center">
+                  ✓ Campaign Completed
+                </div>
+              ) : (
+                <button
+                  onClick={() => router.push(`/donor/campaigns/${campaign._id}/payment`)}
+                  className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl"
+                >
+                  Donate Now
+                </button>
+              )}
             </div>
 
             {/* Campaign Info */}

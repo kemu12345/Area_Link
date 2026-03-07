@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { authAPI } from "@/lib/api";
 import AidAssist from "@/components/AidAssist";
 import DonorNavbar from "@/components/DonorNavbar";
 
@@ -101,7 +102,7 @@ export default function DonorProfilePage() {
     setTimeout(() => setMessage({ type: '', text: '' }), 3000);
   };
 
-  const handlePasswordChange = () => {
+  const handlePasswordChange = async () => {
     // Basic validation
     if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
       setMessage({ type: 'error', text: 'All password fields are required' });
@@ -121,10 +122,47 @@ export default function DonorProfilePage() {
       return;
     }
 
-    // In a real app, you would validate current password and update via API
-    setMessage({ type: 'success', text: 'Password changed successfully!' });
-    setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    setShowPasswordForm(false);
+    // Wrap the API call in a try-catch to prevent Next.js error boundary
+    try {
+      // Call the real API to change password
+      const response = await authAPI.changePassword({
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword,
+        confirmPassword: passwordData.confirmPassword
+      });
+
+      // Check if the response indicates an error
+      if (response.success === false) {
+        // Handle specific error messages with user-friendly text
+        let errorMessage = 'Failed to change password. Please try again.';
+        
+        if (response.error === 'Current password is incorrect.') {
+          errorMessage = 'The current password you entered is incorrect. Please check and try again.';
+        } else if (response.error === 'New passwords do not match.') {
+          errorMessage = 'New passwords do not match. Please make sure both passwords are identical.';
+        } else if (response.error === 'Password must be at least 6 characters long.') {
+          errorMessage = 'Password must be at least 6 characters long. Please choose a stronger password.';
+        } else if (response.error === 'New password cannot be the same as current password.') {
+          errorMessage = 'New password cannot be the same as your current password. Please choose a different one.';
+        } else if (response.error === 'User not found.') {
+          errorMessage = 'User account not found. Please log in again.';
+        } else if (response.data?.message) {
+          errorMessage = response.data.message;
+        }
+        
+        setMessage({ type: 'error', text: errorMessage });
+      } else if (response.success) {
+        setMessage({ type: 'success', text: 'Password changed successfully!' });
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setShowPasswordForm(false);
+      } else {
+        setMessage({ type: 'error', text: 'Failed to change password. Please try again.' });
+      }
+    } catch (error) {
+      console.error('Password change error:', error);
+      setMessage({ type: 'error', text: 'Network error occurred. Please try again.' });
+    }
+
     setTimeout(() => setMessage({ type: '', text: '' }), 3000);
   };
 

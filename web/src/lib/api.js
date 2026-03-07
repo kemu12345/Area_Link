@@ -20,18 +20,32 @@ const apiCall = async (endpoint, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "API request failed");
+    if (!response.ok) {
+      // Create a proper error object that won't trigger Next.js error boundary
+      const error = new Error(data.message || "API request failed");
+      error.status = response.status;
+      error.data = data;
+      return { success: false, error: error.message, data: data };
+    }
+
+    return data;
+  } catch (error) {
+    // Handle network errors and other exceptions
+    console.error('API call error:', error);
+    return { 
+      success: false, 
+      error: error.message || "Network error occurred", 
+      data: { message: error.message || "Network error occurred" }
+    };
   }
-
-  return data;
 };
 
 // Campaign APIs
@@ -153,6 +167,11 @@ export const adminAPI = {
     method: "DELETE",
   }),
   getAnalytics: () => apiCall("/admin/analytics"),
+  getNotifications: () => apiCall("/notifications"),
+  markNotificationRead: (id) => apiCall(`/notifications/${id}/read`, { method: "PUT" }),
+  markAllNotificationsRead: () => apiCall("/notifications/read-all", { method: "PUT" }),
+  getUnreadCount: () => apiCall("/notifications/unread-count"),
+  deleteNotification: (id) => apiCall(`/notifications/${id}`, { method: "DELETE" }),
 };
 
 // Auth APIs
@@ -168,6 +187,12 @@ export const authAPI = {
     body: JSON.stringify(data),
   }),
   getMe: () => apiCall("/auth/me"),
+  changePassword: (data) => {
+    return apiCall("/auth/change-password", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
 };
 
 // Auth utilities for client-side token management
