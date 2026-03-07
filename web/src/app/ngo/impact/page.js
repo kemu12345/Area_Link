@@ -150,11 +150,20 @@ export default function NGOImpactFeedPage() {
           className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6"
         >
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold text-lg">
-                {user?.organizationName?.charAt(0) || "N"}
-              </span>
-            </div>
+            {/* Profile Picture */}
+            {user?.profilePicture ? (
+              <img
+                src={user.profilePicture}
+                alt="Profile"
+                className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
+              />
+            ) : (
+              <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-semibold text-lg">
+                  {user?.organizationName?.charAt(0) || "N"}
+                </span>
+              </div>
+            )}
             <Link
               href="/ngo/impact/create"
               className="flex-1 bg-gray-100 hover:bg-gray-200 rounded-full px-4 py-3 text-gray-600 hover:text-gray-800 transition-colors cursor-pointer"
@@ -215,11 +224,20 @@ export default function NGOImpactFeedPage() {
                 <div className="p-4 border-b border-gray-100">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold">
-                          {user?.organizationName?.charAt(0) || "N"}
-                        </span>
-                      </div>
+                      {/* Profile Picture */}
+                      {user?.profilePicture ? (
+                        <img
+                          src={user.profilePicture}
+                          alt="Profile"
+                          className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                          <span className="text-white font-semibold">
+                            {user?.organizationName?.charAt(0) || "N"}
+                          </span>
+                        </div>
+                      )}
                       <div>
                         <div className="font-semibold text-gray-900">
                           {user?.organizationName || "Your NGO"}
@@ -354,9 +372,17 @@ export default function NGOImpactFeedPage() {
                                 key={idx}
                                 className="w-6 h-6 bg-red-500 rounded-full border-2 border-white flex items-center justify-center"
                               >
-                                <span className="text-white text-xs font-semibold">
-                                  {like.user?.name?.charAt(0) || "D"}
-                                </span>
+                                {like.user?.profilePicture ? (
+                                  <img
+                                    src={like.user.profilePicture}
+                                    alt="Profile"
+                                    className="w-full h-full rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-white text-xs font-semibold">
+                                    {like.user?.name?.charAt(0) || "D"}
+                                  </span>
+                                )}
                               </div>
                             ))}
                           </div>

@@ -12,9 +12,13 @@ const getAuthToken = () => {
 const apiCall = async (endpoint, options = {}) => {
   const token = getAuthToken();
   const headers = {
-    "Content-Type": "application/json",
     ...options.headers,
   };
+
+  // Only set Content-Type for non-FormData requests
+  if (!options.isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -191,6 +195,16 @@ export const authAPI = {
     return apiCall("/auth/change-password", {
       method: "PUT",
       body: JSON.stringify(data),
+    });
+  },
+  updateProfilePicture: (file) => {
+    const formData = new FormData();
+    formData.append('profilePicture', file);
+    
+    return apiCall("/auth/profile-picture", {
+      method: "PUT",
+      body: formData,
+      isFormData: true,
     });
   },
 };

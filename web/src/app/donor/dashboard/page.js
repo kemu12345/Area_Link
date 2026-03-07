@@ -40,13 +40,13 @@ export default function DonorDashboard() {
     
     setUser(user);
     
-    // Fetch campaigns from API - Only Active campaigns for donors
+    // Fetch campaigns from API - Both Active and Completed campaigns for donors
     const fetchCampaigns = async () => {
       try {
         setLoading(true);
         setError(null);
         
-        const response = await fetch("http://localhost:5000/api/campaigns?status=Active");
+        const response = await fetch("http://localhost:5000/api/campaigns");
         
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -72,6 +72,7 @@ export default function DonorDashboard() {
             goal: campaign.goal,
             donors: campaign.donors || 0,
             category: campaign.category,
+            status: campaign.status || "Active", // Add status field
           }));
           
           setCampaigns(transformedCampaigns);
@@ -329,6 +330,7 @@ export default function DonorDashboard() {
           >
             {filteredCampaigns.map((campaign) => {
             const percentage = Math.round((campaign.raised / campaign.goal) * 100);
+            const isCompleted = campaign.status === 'Completed';
             return (
               <motion.div
                 key={campaign.id}
@@ -345,6 +347,11 @@ export default function DonorDashboard() {
                   <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold ${getUrgencyColor(campaign.urgency)}`}>
                     {campaign.urgency}
                   </div>
+                  {isCompleted && (
+                    <div className="absolute top-3 left-3 px-3 py-1 bg-green-600 text-white rounded-full text-xs font-semibold">
+                      ✓ Completed
+                    </div>
+                  )}
                 </div>
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-2">
@@ -384,19 +391,21 @@ export default function DonorDashboard() {
                     <div className="w-full bg-gray-200 rounded-full h-2.5">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: `${percentage}%` }}
+                        animate={{ width: `${Math.min(percentage, 100)}%` }}
                         transition={{ duration: 1, delay: 0.2 }}
                         className={`h-2.5 rounded-full ${
-                          percentage >= 75
-                            ? "bg-green-500"
-                            : percentage >= 50
-                            ? "bg-blue-500"
-                            : "bg-blue-400"
+                          percentage >= 100 ? "bg-green-600" :
+                          percentage >= 75 ? "bg-green-500" :
+                          percentage >= 50 ? "bg-blue-500" :
+                          "bg-blue-400"
                         }`}
                       />
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
                       {campaign.donors} donors • {percentage}% funded
+                      {percentage >= 100 && (
+                        <span className="ml-2 text-green-600 font-semibold">• Goal Reached!</span>
+                      )}
                     </p>
                   </div>
                   <Link

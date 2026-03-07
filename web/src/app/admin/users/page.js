@@ -155,11 +155,21 @@ export default function AdminUsersPage() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-sm font-bold shadow-lg">
-                        {(user.organizationName || user.name || "U")
-                          .charAt(0)
-                          .toUpperCase()}
-                      </div>
+                      {/* Profile Picture */}
+                      {user.profilePicture ? (
+                        <img
+                          src={user.profilePicture}
+                          alt="Profile"
+                          className="w-9 h-9 rounded-full object-cover border-2 border-gray-600"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-sm font-bold shadow-lg border-2 border-gray-600">
+                          {(user.organizationName || user.name || "U")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </div>
+                      )}
+                      
                       <div>
                         <div className="text-sm font-bold text-white">
                           {user.role === "ngo"

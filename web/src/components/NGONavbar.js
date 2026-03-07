@@ -85,13 +85,28 @@ export default function NGONavbar() {
           {/* User Actions */}
           <div className="flex items-center gap-4">
             {user && (
-              <div className="hidden lg:flex flex-col text-right border-r border-gray-200 pr-4">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-gray-400 font-bold">
-                  Organization Account
-                </span>
-                <span className="text-sm font-bold text-gray-900 leading-tight">
-                  {user.organizationName || user.name || "NGO Partner"}
-                </span>
+              <div className="hidden lg:flex items-center gap-3 text-right border-r border-gray-200 pr-4">
+                {/* Profile Picture */}
+                {user.profilePicture ? (
+                  <img
+                    src={user.profilePicture}
+                    alt="Profile"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                  />
+                ) : (
+                  <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-emerald-700 rounded-full flex items-center justify-center text-white font-bold text-sm border-2 border-gray-200">
+                    {user.organizationName?.charAt(0).toUpperCase() || "N"}
+                  </div>
+                )}
+                
+                <div className="flex flex-col">
+                  <span className="text-[10px] uppercase tracking-[0.15em] text-gray-400 font-bold">
+                    Organization Account
+                  </span>
+                  <span className="text-sm font-bold text-gray-900 leading-tight">
+                    {user.organizationName || user.name || "NGO Partner"}
+                  </span>
+                </div>
               </div>
             )}
 

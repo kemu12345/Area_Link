@@ -88,13 +88,28 @@ export default function DonorNavbar() {
           {/* User Actions */}
           <div className="flex items-center gap-4">
             {user && (
-              <div className="hidden sm:block text-right">
-                <p className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-                  Donor Account
-                </p>
-                <p className="text-sm font-semibold text-gray-900">
-                  {user.name || "User"}
-                </p>
+              <div className="hidden sm:flex items-center gap-3 text-right">
+                {/* Profile Picture */}
+                {user.profilePicture ? (
+                  <img
+                    src={user.profilePicture}
+                    alt="Profile"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                  />
+                ) : (
+                  <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-700 rounded-full flex items-center justify-center text-white font-bold text-sm border-2 border-gray-200">
+                    {user.name?.charAt(0).toUpperCase() || "D"}
+                  </div>
+                )}
+                
+                <div className="flex flex-col">
+                  <p className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                    Donor Account
+                  </p>
+                  <p className="text-sm font-semibold text-gray-900">
+                    {user.name || "User"}
+                  </p>
+                </div>
               </div>
             )}
 

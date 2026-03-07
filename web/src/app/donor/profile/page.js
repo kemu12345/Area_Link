@@ -22,6 +22,9 @@ export default function DonorProfilePage() {
   });
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [profilePicture, setProfilePicture] = useState(null);
+  const [profilePictureUrl, setProfilePictureUrl] = useState("");
+  const [uploadingProfile, setUploadingProfile] = useState(false);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -45,6 +48,12 @@ export default function DonorProfilePage() {
     }
     
     setUser(user);
+    
+    // Set profile picture URL if exists
+    if (user.profilePicture) {
+      setProfilePictureUrl(user.profilePicture);
+    }
+    
     setFormData({
       name: user.name || "",
       email: user.email || "",
@@ -166,6 +175,49 @@ export default function DonorProfilePage() {
     setTimeout(() => setMessage({ type: '', text: '' }), 3000);
   };
 
+  const handleProfilePictureUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'Please select an image file.' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'Image size should be less than 5MB.' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      return;
+    }
+
+    try {
+      setUploadingProfile(true);
+      const response = await authAPI.updateProfilePicture(file);
+      
+      if (response.success) {
+        setProfilePictureUrl(response.profilePicture);
+        
+        // Update user in localStorage
+        const updatedUser = { ...user, profilePicture: response.profilePicture };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUser(updatedUser);
+        
+        setMessage({ type: 'success', text: 'Profile picture updated successfully!' });
+      } else {
+        setMessage({ type: 'error', text: response.error || 'Failed to update profile picture.' });
+      }
+    } catch (error) {
+      console.error('Profile picture upload error:', error);
+      setMessage({ type: 'error', text: 'Network error occurred. Please try again.' });
+    } finally {
+      setUploadingProfile(false);
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -181,8 +233,38 @@ export default function DonorProfilePage() {
           className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-8 mb-6 text-white"
         >
           <div className="flex items-center gap-6">
-            <div className="w-28 h-28 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white text-4xl font-bold border-4 border-white/30">
-              {user.name?.charAt(0).toUpperCase() || "D"}
+            <div className="relative">
+              {profilePictureUrl ? (
+                <img
+                  src={profilePictureUrl}
+                  alt="Profile"
+                  className="w-28 h-28 rounded-full object-cover border-4 border-white/30"
+                />
+              ) : (
+                <div className="w-28 h-28 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white text-4xl font-bold border-4 border-white/30">
+                  {user.name?.charAt(0).toUpperCase() || "D"}
+                </div>
+              )}
+              
+              {/* Upload button */}
+              <label className="absolute bottom-0 right-0 bg-white text-blue-600 rounded-full p-2 cursor-pointer hover:bg-blue-50 transition shadow-lg">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfilePictureUpload}
+                  className="hidden"
+                  disabled={uploadingProfile}
+                />
+              </label>
+              {uploadingProfile && (
+                <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+                  <div className="text-white text-sm">Uploading...</div>
+                </div>
+              )}
             </div>
             <div className="flex-1">
               <h1 className="text-4xl font-bold mb-2">{user.name || "Donor"}</h1>
