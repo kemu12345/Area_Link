@@ -1,4 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
@@ -26,17 +30,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -52,16 +54,33 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--scrollbar-track, #f8fafc);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #9333ea, #6366f1);
-  border-radius: 5px;
+  background: var(--scrollbar-thumb, linear-gradient(to bottom, #9333ea, #6366f1));
+  border-radius: 20px;
+  border: 2px solid var(--scrollbar-track, #f8fafc);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #7c3aed, #4f46e5);
+  background: var(--scrollbar-thumb-hover, linear-gradient(to bottom, #7c3aed, #4f46e5));
+}
+
+/* Role-based Themes */
+.theme-donor {
+  --scrollbar-thumb: #2563eb; /* blue-600 */
+  --scrollbar-thumb-hover: #1d4ed8; /* blue-700 */
+}
+
+.theme-ngo {
+  --scrollbar-thumb: #16a34a; /* green-600 */
+  --scrollbar-thumb-hover: #15803d; /* green-700 */
+}
+
+.theme-admin {
+  --scrollbar-thumb: #4f46e5; /* indigo-600 */
+  --scrollbar-thumb-hover: #4338ca; /* indigo-700 */
 }
 
 /* Input focus styles */
@@ -122,4 +141,25 @@ select:focus {
   .gradient-text {
     @apply bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent;
   }
+}
+
+/* Hide default browser password reveal/clear buttons */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none !important;
+}
+
+input::-webkit-reveal,
+input::-webkit-clear-button {
+  display: none !important;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }

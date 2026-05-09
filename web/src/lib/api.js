@@ -44,9 +44,9 @@ const apiCall = async (endpoint, options = {}) => {
   } catch (error) {
     // Handle network errors and other exceptions
     console.error('API call error:', error);
-    return { 
-      success: false, 
-      error: error.message || "Network error occurred", 
+    return {
+      success: false,
+      error: error.message || "Network error occurred",
       data: { message: error.message || "Network error occurred" }
     };
   }
@@ -144,6 +144,21 @@ export const impactAPI = {
   deleteComment: (postId, commentId) => apiCall(`/impact/${postId}/comments/${commentId}`, {
     method: "DELETE",
   }),
+  updateComment: (postId, commentId, content) => apiCall(`/impact/${postId}/comments/${commentId}`, {
+    method: "PUT",
+    body: JSON.stringify({ content }),
+  }),
+  addReply: (postId, commentId, content) => apiCall(`/impact/${postId}/comments/${commentId}/replies`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  }),
+  deleteReply: (postId, commentId, replyId) => apiCall(`/impact/${postId}/comments/${commentId}/replies/${replyId}`, {
+    method: "DELETE",
+  }),
+  updateReply: (postId, commentId, replyId, content) => apiCall(`/impact/${postId}/comments/${commentId}/replies/${replyId}`, {
+    method: "PUT",
+    body: JSON.stringify({ content }),
+  }),
 };
 
 // Admin APIs
@@ -200,13 +215,17 @@ export const authAPI = {
   updateProfilePicture: (file) => {
     const formData = new FormData();
     formData.append('profilePicture', file);
-    
+
     return apiCall("/auth/profile-picture", {
       method: "PUT",
       body: formData,
       isFormData: true,
     });
   },
+  updateProfile: (data) => apiCall("/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  }),
 };
 
 // Auth utilities for client-side token management

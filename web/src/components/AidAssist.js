@@ -26,52 +26,54 @@ export default function AidAssist() {
     }
   }, [userRole]);
   const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [showQuickQuestions, setShowQuickQuestions] = useState(true);
   const messagesEndRef = useRef(null);
 
   // Pre-built questions and answers for different user types
   const donorQA = [
     {
       question: "How do I make a donation?",
-      answer: "Making a donation is easy! Browse campaigns on the home page, click on a campaign you'd like to support, choose your donation amount, and proceed with the payment. You can pay via Khalti, Stripe, or other available payment methods."
+      answer: "Browse the home page to find a cause you care about. Click 'Donate Now', select your amount, and choose your preferred payment method—we support Khalti for local payments and Stripe for international contributions."
     },
     {
-      question: "Are NGOs on this platform verified?",
-      answer: "Yes! All NGOs on our platform are verified by our admin team. Look for the 'Verified' badge on campaign cards to ensure you're donating to legitimate organizations."
+      question: "Are the NGOs on this platform legitimate?",
+      answer: "Absolutely. Every NGO on AidLink undergoes a rigorous manual verification process by our Admin team, which includes a review of their official PAN registration and legal documents before they are allowed to post campaigns."
     },
     {
-      question: "How can I track my donations?",
-      answer: "You can track all your donations in your profile page. Your complete contribution history, including amounts, dates, and campaign details, is saved there for your reference."
+      question: "How can I see where my money goes?",
+      answer: "Visit the 'Stories of Impact' section in the navbar. NGOs post real-time updates with field photos and specific metrics (like families helped or supplies delivered) so you can track the direct results of your donation."
     },
     {
-      question: "What are impact stories?",
-      answer: "Impact stories are updates posted by NGOs showing how your donations are making a real difference. They include photos, metrics like families helped, and personal stories of impact. You can view them in the Impact Stories section."
+      question: "Can I get a record of my donations?",
+      answer: "Yes. Your Donor Profile maintains a secure, complete history of every contribution you've made. You can view this at any time to see your total impact across all supported missions."
     },
     {
-      question: "Is my payment information secure?",
-      answer: "Absolutely! We use industry-standard encryption and secure payment gateways. Your payment information is processed securely and never stored on our servers."
+      question: "How do I contact support?",
+      answer: "For any technical issues or formal inquiries, you can reach out to our team directly at teamaidlink@gmail.com. We typically respond within 24 hours."
     }
   ];
 
   const ngoQA = [
     {
-      question: "How do I create an effective campaign?",
-      answer: "To create an effective campaign: 1) Write a compelling title and description 2) Set a realistic fundraising goal 3) Add high-quality images 4) Include specific impact metrics 5) Share your campaign on social media 6) Provide regular updates to donors."
+      question: "Why is campaign deletion restricted?",
+      answer: "To maintain financial transparency and audit integrity, any campaign that has received 'Completed' donations is locked in the system. This ensures that the financial history of our donors remains permanent and traceable."
     },
     {
-      question: "How do I post impact updates?",
-      answer: "Go to the Impact section in your NGO dashboard, click 'Create Impact Post', upload photos showing your work, write a caption describing the impact, add metrics like families helped or amount raised, and post. Donors love seeing real impact!"
+      question: "How do I report back to my donors?",
+      answer: "Go to the 'Impact' section in your dashboard. By posting 'Stories of Impact' with field photos and specific metrics (like families helped), you provide the transparency donors need to continue supporting your mission."
     },
     {
-      question: "How do I receive donations?",
-      answer: "Donations are automatically credited to your campaign. You can withdraw funds to your registered bank account once your campaign is complete and verified. Go to your dashboard to track donations and manage withdrawals."
+      question: "Can I adjust my campaign goal or details?",
+      answer: "Yes. You can modify your title, description, and fundraising goal at any time through the 'Manage Campaigns' interface. The updates will be reflected instantly for all potential donors."
     },
     {
-      question: "What metrics should I include in impact posts?",
-      answer: "Include specific metrics like: number of families helped, children educated, villagers served, amount raised, and number of donors. Photos showing actual work make your impact more compelling and build donor trust."
+      question: "How do I engage with donor comments?",
+      answer: "When a donor leaves a comment on your Impact Story, you can reply directly to them. This creates a meaningful connection and shows your organization's active commitment to the cause."
     },
     {
-      question: "How can I increase campaign visibility?",
-      answer: "Share your campaign on social media, post regular impact updates, respond to donor comments, use clear photos, tell compelling stories, and encourage supporters to share. Verified NGOs get more visibility on the platform."
+      question: "How do I update our organization's branding?",
+      answer: "You can update your NGO's display picture and organization details in the 'Profile' section. Keeping your profile professional helps build trust with new donors visiting your campaigns."
     }
   ];
 
@@ -152,18 +154,25 @@ export default function AidAssist() {
 
   const handleQuickQuestion = (qa) => {
     const userMessage = {
-      id: messages.length + 1,
+      id: Date.now(),
       text: qa.question,
       sender: "user"
     };
 
-    const botMessage = {
-      id: messages.length + 2,
-      text: qa.answer,
-      sender: "bot"
-    };
+    setMessages(prev => [...prev, userMessage]);
+    setIsTyping(true);
+    setShowQuickQuestions(false); // Hide questions to make room for answer
 
-    setMessages(prev => [...prev, userMessage, botMessage]);
+    // Staggered response for professional feel and readability
+    setTimeout(() => {
+      const botMessage = {
+        id: Date.now() + 1,
+        text: qa.answer,
+        sender: "bot"
+      };
+      setMessages(prev => [...prev, botMessage]);
+      setIsTyping(false);
+    }, 800);
   };
 
   const handleSend = () => {
@@ -177,6 +186,7 @@ export default function AidAssist() {
 
     setMessages([...messages, userMessage]);
     setInput("");
+    setIsTyping(true);
 
     // Simulate bot response for custom questions
     setTimeout(() => {
@@ -190,13 +200,14 @@ export default function AidAssist() {
       const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
       
       const botMessage = {
-        id: messages.length + 2,
+        id: Date.now() + 2,
         text: randomResponse,
         sender: "bot"
       };
 
       setMessages(prev => [...prev, botMessage]);
-    }, 1000);
+      setIsTyping(false);
+    }, 1500);
   };
 
   return (
@@ -248,7 +259,12 @@ export default function AidAssist() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+              <style jsx>{`
+                .scrollbar-hide::-webkit-scrollbar {
+                  display: none;
+                }
+              `}</style>
               {messages.map((message) => (
                 <div
                   key={message.id}
@@ -266,41 +282,63 @@ export default function AidAssist() {
                 </div>
               ))}
               
-              {/* Quick Questions Section */}
-              {userRole && (
-                <div className="mt-4">
-                  <p className="text-xs text-gray-500 mb-2">Quick Questions:</p>
-                  <div className="space-y-2">
-                    {(userRole === "ngo" ? ngoQA : donorQA).map((qa, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleQuickQuestion(qa)}
-                        className={`w-full text-left text-xs ${theme.lightBg} ${theme.lightHover} ${theme.lightText} rounded-lg px-3 py-2 transition-colors border ${theme.lightBorder}`}
-                      >
-                        {qa.question}
-                      </button>
-                    ))}
+              {/* Typing Indicator */}
+              {isTyping && (
+                <div className="flex justify-start">
+                  <div className="bg-gray-100 rounded-2xl px-4 py-3 flex gap-1">
+                    <motion.span animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1 }} className="w-1.5 h-1.5 bg-gray-400 rounded-full" />
+                    <motion.span animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-gray-400 rounded-full" />
+                    <motion.span animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-gray-400 rounded-full" />
                   </div>
                 </div>
               )}
               
+              {/* Quick Questions Section — only show when focused */}
+              <AnimatePresence>
+                {userRole && showQuickQuestions && (
+                  <motion.div 
+                    layout
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 20 }}
+                    className="mt-4"
+                  >
+                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3 ml-1">Suggested Questions</p>
+                    <div className="space-y-2 pb-2">
+                      {(userRole === "ngo" ? ngoQA : donorQA).map((qa, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleQuickQuestion(qa)}
+                          className={`w-full text-left text-xs ${theme.lightBg} ${theme.lightHover} ${theme.lightText} rounded-xl px-4 py-3 transition-all border ${theme.lightBorder} font-semibold shadow-sm hover:translate-x-1`}
+                        >
+                          {qa.question}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input */}
-            <div className="p-4 border-t border-gray-200">
+            <div className="p-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  onFocus={() => {
+                    setShowQuickQuestions(true);
+                    setTimeout(scrollToBottom, 250); // Increased delay for all 5 to render
+                  }}
                   onKeyPress={(e) => e.key === "Enter" && handleSend()}
-                  placeholder="Type your message..."
-                  className={`flex-1 rounded-lg border-2 border-gray-200 px-4 py-2 text-gray-900 placeholder:text-gray-400 ${theme.primaryRing} ${theme.primaryFocus} outline-none transition bg-white`}
+                  placeholder="Click for questions..."
+                  className={`flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 ${theme.primaryRing} ${theme.primaryFocus} outline-none transition bg-white shadow-inner`}
                 />
                 <button
                   onClick={handleSend}
-                  className={`px-4 py-2 ${theme.primaryBg} text-white rounded-lg ${theme.primaryHover} transition`}
+                  className={`px-4 py-3 ${theme.primaryBg} text-white rounded-xl ${theme.primaryHover} transition shadow-lg flex items-center justify-center`}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

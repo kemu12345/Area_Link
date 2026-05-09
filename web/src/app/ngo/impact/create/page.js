@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { impactAPI } from "@/lib/api";
 import AidAssist from "@/components/AidAssist";
 import NGONavbar from "@/components/NGONavbar";
@@ -18,6 +18,7 @@ export default function CreateImpactPostPage() {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [error, setError] = useState("");
   const [dragActive, setDragActive] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -137,11 +138,25 @@ export default function CreateImpactPostPage() {
         formDataToSend.append(`images`, image);
       });
 
+      // Client-side word count validation
+      const words = formData.content.trim().split(/\s+/).filter(w => w.length > 0).length;
+      if (words < 5) {
+        setError(`Your caption is too short (${words} words). Please describe your impact in at least 5 words.`);
+        setLoading(false);
+        return;
+      }
+
+      // Client-side image validation
+      if (formData.images.length === 0) {
+        setError("Please upload at least one photo to share your impact.");
+        setLoading(false);
+        return;
+      }
+
       const response = await impactAPI.create(formDataToSend);
       
       if (response.success) {
-        alert("Impact post created successfully!");
-        router.push("/ngo/impact");
+        setShowSuccess(true);
       } else {
         setError(response.message || "Failed to create impact post");
       }
@@ -174,9 +189,14 @@ export default function CreateImpactPostPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Caption *
-              </label>
+              <div className="flex justify-between items-center mb-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  Caption *
+                </label>
+                <div className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${formData.content.trim().split(/\s+/).filter(w => w.length > 0).length < 5 ? 'text-red-500 bg-red-50' : 'text-green-600 bg-green-50'}`}>
+                  {formData.content.trim().split(/\s+/).filter(w => w.length > 0).length} / 5 Words Min
+                </div>
+              </div>
               <textarea
                 name="content"
                 value={formData.content}
@@ -184,16 +204,26 @@ export default function CreateImpactPostPage() {
                 required
                 rows={6}
                 placeholder="Share what your NGO has accomplished with the donations..."
-                className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white"
+                className={`w-full rounded-xl border-2 px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 outline-none transition bg-white ${
+                  formData.content && formData.content.trim().split(/\s+/).filter(w => w.length > 0).length < 5 
+                  ? 'border-red-200 focus:ring-red-100 focus:border-red-400' 
+                  : 'border-gray-200 focus:ring-green-500 focus:border-green-500'
+                }`}
               />
+              {formData.content && formData.content.trim().split(/\s+/).filter(w => w.length > 0).length < 5 && (
+                <p className="mt-2 text-[11px] font-bold text-red-500 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                  Please add at least {5 - formData.content.trim().split(/\s+/).filter(w => w.length > 0).length} more words.
+                </p>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Upload Photos
+                Upload Photos *
               </label>
               <div 
-                className={`border-2 ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-dashed border-gray-300'} rounded-xl p-8 text-center transition-colors`}
+                className={`border-2 ${dragActive ? 'border-blue-500 bg-blue-50' : formData.images.length === 0 && error ? 'border-red-300 bg-red-50/30' : 'border-dashed border-gray-300'} rounded-xl p-8 text-center transition-colors`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
@@ -262,10 +292,10 @@ export default function CreateImpactPostPage() {
               </button>
               <motion.button
                 type="submit"
-                disabled={loading}
-                whileHover={{ scale: loading ? 1 : 1.02 }}
-                whileTap={{ scale: loading ? 1 : 0.98 }}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl font-semibold hover:from-green-700 hover:to-green-800 transition shadow-lg hover:shadow-xl disabled:opacity-50"
+                disabled={loading || formData.images.length === 0 || formData.content.trim().split(/\s+/).filter(w => w.length > 0).length < 5}
+                whileHover={{ scale: (loading || formData.images.length === 0) ? 1 : 1.02 }}
+                whileTap={{ scale: (loading || formData.images.length === 0) ? 1 : 0.98 }}
+                className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl font-semibold hover:from-green-700 hover:to-green-800 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Posting..." : "Share Impact"}
               </motion.button>
@@ -275,6 +305,27 @@ export default function CreateImpactPostPage() {
       </div>
 
       <AidAssist />
+
+      {/* Success Modal */}
+      <AnimatePresence>
+        {showSuccess && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 dark:bg-black/60 backdrop-blur-sm">
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl border border-gray-100">
+              <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
+              </div>
+              <h2 className="text-2xl font-black text-gray-900 mb-3">Impact Shared!</h2>
+              <p className="text-gray-500 mb-8 font-medium leading-relaxed">Your story has been successfully published to your impact feed and is now visible to all donors.</p>
+              <button 
+                onClick={() => router.push("/ngo/impact")} 
+                className="w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-2xl font-black transition-all shadow-lg shadow-green-200 tracking-wide"
+              >
+                View Impact Feed
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

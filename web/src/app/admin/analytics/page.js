@@ -31,6 +31,7 @@ export default function AdminAnalyticsPage() {
   const router = useRouter();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activityPage, setActivityPage] = useState(0);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -319,34 +320,69 @@ export default function AdminAnalyticsPage() {
 
         {/* Recent Activity */}
         <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 mb-8">
-          <h3 className="text-xl font-bold text-gray-300 mb-4">Recent Activity</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-300">Recent Activity</h3>
+            {analytics.recentActivity && analytics.recentActivity.length > 5 && (
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => setActivityPage(prev => Math.max(0, prev - 1))}
+                  disabled={activityPage === 0}
+                  className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <span className="text-sm text-gray-500 font-medium px-2">
+                  Page {activityPage + 1} of {Math.ceil(analytics.recentActivity.length / 5)}
+                </span>
+                <button 
+                  onClick={() => setActivityPage(prev => Math.min(Math.ceil(analytics.recentActivity.length / 5) - 1, prev + 1))}
+                  disabled={activityPage >= Math.ceil(analytics.recentActivity.length / 5) - 1}
+                  className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
           <div className="space-y-3">
             {analytics.recentActivity && analytics.recentActivity.length > 0 ? (
-              analytics.recentActivity.map((activity, index) => (
-                <div key={index} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <div>
-                      <p className="text-sm text-gray-300">
-                        <span className="font-semibold">{activity.donor?.name || 'Anonymous'}</span> donated to 
-                        <span className="font-semibold ml-1">{activity.campaign?.title || 'Unknown Campaign'}</span>
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {new Date(activity.createdAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
+              analytics.recentActivity
+                .slice(activityPage * 5, (activityPage + 1) * 5)
+                .map((activity, index) => (
+                  <motion.div 
+                    layout
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    key={activity._id || index} 
+                    className="flex items-center justify-between py-3 border-b border-gray-700 last:border-0"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <div>
+                        <p className="text-sm text-gray-300">
+                          <span className="font-semibold">{activity.donor?.name || 'Anonymous'}</span> donated to 
+                          <span className="font-semibold ml-1">{activity.campaign?.title || 'Unknown Campaign'}</span>
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(activity.createdAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-sm font-semibold text-green-600">
-                    NPR {activity.amount.toLocaleString()}
-                  </span>
-                </div>
-              ))
+                    <span className="text-sm font-semibold text-green-600">
+                      NPR {activity.amount.toLocaleString()}
+                    </span>
+                  </motion.div>
+                ))
             ) : (
               <p className="text-gray-500 text-center py-8">No recent activity</p>
             )}

@@ -135,11 +135,10 @@ export default function AdminCampaignsPage() {
 
                   <div className="flex items-center gap-4">
                     <span
-                      className={`px-3 py-1 text-xs font-bold rounded-full ${
-                        campaign.status === "Active"
+                      className={`px-3 py-1 text-xs font-bold rounded-full ${campaign.status === "Active"
                           ? "bg-green-900/30 text-green-400"
                           : "bg-yellow-900/30 text-yellow-400"
-                      }`}
+                        }`}
                     >
                       {campaign.status}
                     </span>

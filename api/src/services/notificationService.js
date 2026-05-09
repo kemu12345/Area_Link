@@ -92,7 +92,7 @@ const createCommentNotification = async (ngoId, impactPostId, actorId) => {
     const actorName = actor?.name || actor?.firstName || actor?.lastName || "Someone";
     const postContent = impactPost?.content || "";
     
-    // Truncate content for notification (like Facebook)
+    // Truncate content for notification 
     const truncatedContent = postContent.length > 50 ? postContent.substring(0, 50) + "..." : postContent;
     
     const title = "New Comment!";
