@@ -309,7 +309,7 @@ const addCommentToImpactPost = async (postId, userId, content) => {
     }
 
     impactPost.comments.push({ user: userId, content });
-    
+
     // Recalculate absolute count
     impactPost.commentsCount = impactPost.comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
 
@@ -373,7 +373,7 @@ const deleteCommentFromImpactPost = async (
     }
 
     impactPost.comments.pull(commentId);
-    
+
     // Recalculate absolute count
     impactPost.commentsCount = impactPost.comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
 
@@ -450,7 +450,7 @@ const addReplyToComment = async (postId, commentId, userId, content) => {
     }
 
     comment.replies.push({ user: userId, content });
-    
+
     // Recalculate absolute count
     impactPost.commentsCount = impactPost.comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
 
@@ -503,7 +503,7 @@ const deleteReplyFromComment = async (postId, commentId, replyId, userId, userRo
     }
 
     comment.replies.pull(replyId);
-    
+
     // Recalculate absolute count
     impactPost.commentsCount = impactPost.comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
 
@@ -545,7 +545,7 @@ const updateReplyOnComment = async (postId, commentId, replyId, userId, content)
 
     reply.content = content;
     reply.edited = true;
-    
+
     await impactPost.save();
     await impactPost.populate({
       path: "comments.replies.user",

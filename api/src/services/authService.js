@@ -74,16 +74,16 @@ const processNGOFile = async (file, organizationName, panNumber, officialWebsite
   // Convert uploaded file to base64 and store in database
   const filePath = path.join(__dirname, "..", "uploads", "pan-cards", file.filename);
   const base64Image = fileToBase64(filePath);
-  
+
   if (!base64Image) {
     // Clean up uploaded file if conversion fails
     cleanupFileAfterConversion(filePath);
     throw new Error("Error processing PAN card photo. Please try again.");
   }
-  
+
   // Delete the temporary file after converting to base64
   cleanupFileAfterConversion(filePath);
-  
+
   return {
     organizationName: organizationName.trim(),
     panNumber: panNumber.trim().toUpperCase(),
@@ -129,7 +129,7 @@ const createUser = async (userData) => {
 // Generate user response
 const generateUserResponse = (user, role, includeToken = false) => {
   const userResponse = user.toJSON(); // Removes password automatically
-  
+
   if (includeToken) {
     return {
       success: true,
@@ -138,7 +138,7 @@ const generateUserResponse = (user, role, includeToken = false) => {
       user: userResponse,
     };
   }
-  
+
   if (role === "ngo") {
     return {
       success: true,
@@ -147,7 +147,7 @@ const generateUserResponse = (user, role, includeToken = false) => {
       user: userResponse,
     };
   }
-  
+
   return {
     success: true,
     message: "User registered successfully!",
@@ -170,7 +170,7 @@ const verifyLoginCredentials = async (email, password) => {
 
     // Check password - handle both old plain text and new hashed passwords
     let isPasswordValid = false;
-    
+
     // Try bcrypt comparison first (for new users)
     try {
       isPasswordValid = await user.comparePassword(password);
@@ -178,7 +178,7 @@ const verifyLoginCredentials = async (email, password) => {
       // If bcrypt fails, try plain text comparison (for old users)
       isPasswordValid = (password === user.password);
     }
-    
+
     if (!isPasswordValid) {
       throw new Error("Invalid credentials.");
     }
@@ -214,7 +214,7 @@ const changePassword = async (userId, currentPassword, newPassword) => {
 
     // Verify current password
     let isCurrentPasswordValid = false;
-    
+
     // Try bcrypt comparison first (for new users)
     try {
       isCurrentPasswordValid = await user.comparePassword(currentPassword);
@@ -222,7 +222,7 @@ const changePassword = async (userId, currentPassword, newPassword) => {
       // If bcrypt fails, try plain text comparison (for old users)
       isCurrentPasswordValid = (currentPassword === user.password);
     }
-    
+
     if (!isCurrentPasswordValid) {
       throw new Error("Current password is incorrect.");
     }
@@ -234,7 +234,7 @@ const changePassword = async (userId, currentPassword, newPassword) => {
     } catch (error) {
       isNewPasswordSame = (newPassword === user.password);
     }
-    
+
     if (isNewPasswordSame) {
       throw new Error("New password cannot be the same as current password.");
     }
@@ -258,12 +258,12 @@ const updateProfilePicture = async (userId, profilePictureBuffer) => {
   try {
     console.log('Updating profile picture for user:', userId);
     console.log('Buffer length:', profilePictureBuffer ? profilePictureBuffer.length : 'undefined');
-    
+
     // Convert buffer to base64
     const base64Image = profilePictureBuffer.toString('base64');
     const mimeType = 'image/jpeg'; // Default to JPEG, you can enhance this to detect actual MIME type
     const profilePictureData = `data:${mimeType};base64,${base64Image}`;
-    
+
     console.log('Base64 data length:', profilePictureData.length);
 
     // Find and update user
@@ -295,14 +295,14 @@ const generateEmailVerification = async (email, name) => {
   try {
     const verificationCode = generateVerificationCode();
     const tempToken = generateTempToken();
-    
+
     // Send verification email
     const emailSent = await sendVerificationEmail(email, verificationCode, name);
-    
+
     if (!emailSent) {
       throw new Error("Failed to send verification email");
     }
-    
+
     return {
       tempToken,
       verificationCode,
@@ -318,9 +318,9 @@ const generateEmailVerification = async (email, name) => {
 const verifyEmailVerificationCode = (providedCode, storedData) => {
   try {
     return verifyEmailCode(
-      providedCode, 
-      storedData.verificationCode, 
-      storedData.timestamp, 
+      providedCode,
+      storedData.verificationCode,
+      storedData.timestamp,
       10 // 10 minutes expiry
     );
   } catch (error) {
@@ -333,7 +333,7 @@ const verifyEmailVerificationCode = (providedCode, storedData) => {
 const createUserWithEmailVerification = async (userData) => {
   try {
     userData.emailVerified = true; // Mark as verified since they passed email verification
-    
+
     const user = new User(userData);
     await user.save();
     return user;
