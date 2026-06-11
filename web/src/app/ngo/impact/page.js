@@ -635,7 +635,7 @@ export default function NGOImpactFeedPage() {
                             <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-2">Attached Media</label>
                             <div className={`grid gap-2 ${post.images.length === 1 ? 'grid-cols-1' : post.images.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                               {post.images.map((image, idx) => (
-                                <img key={idx} src={`http://localhost:5000${image}`} alt={`Impact ${idx + 1}`} className="w-full h-40 object-cover rounded-xl opacity-70" />
+                                <img key={idx} src={image.startsWith('http') || image.startsWith('data:') ? image : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${image}`} alt={`Impact ${idx + 1}`} className="w-full h-40 object-cover rounded-xl opacity-70" />
                               ))}
                             </div>
                           </div>
@@ -652,7 +652,7 @@ export default function NGOImpactFeedPage() {
                         {post.images?.length > 0 && (
                           <div className={`grid gap-2 mb-5 rounded-2xl overflow-hidden ${post.images.length === 1 ? 'grid-cols-1' : post.images.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                             {post.images.map((image, idx) => (
-                              <img key={idx} src={`http://localhost:5000${image}`} alt={`Impact ${idx + 1}`} className="w-full object-cover" style={{ minHeight: '200px' }} />
+                              <img key={idx} src={image.startsWith('http') || image.startsWith('data:') ? image : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${image}`} alt={`Impact ${idx + 1}`} className="w-full object-cover" style={{ minHeight: '200px' }} />
                             ))}
                           </div>
                         )}

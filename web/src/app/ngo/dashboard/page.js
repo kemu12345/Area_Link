@@ -196,7 +196,7 @@ export default function NGODashboard() {
                   <motion.div key={post._id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + (i * 0.1) }} onClick={() => router.push('/ngo/impact')} className="bg-white dark:bg-slate-800 rounded-[24px] shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] border border-gray-200 dark:border-slate-700/80 p-6 flex flex-col sm:flex-row gap-6 hover:shadow-lg dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition-all duration-300 group cursor-pointer hover:border-green-200 dark:hover:border-green-700/70">
                     {post.images && post.images.length > 0 ? (
                       <div className="w-full sm:w-48 h-48 sm:h-auto rounded-xl overflow-hidden relative flex-shrink-0">
-                        <img src={`http://localhost:5000${post.images[0]}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Impact" />
+        <img src={post.images[0].startsWith('http') || post.images[0].startsWith('data:') ? post.images[0] : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${post.images[0]}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Impact" />
                       </div>
                     ) : (
                       <div className="w-full sm:w-48 h-48 sm:h-auto rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-5xl font-black flex-shrink-0 border border-emerald-100 dark:border-emerald-800/30">🌍</div>

@@ -83,7 +83,7 @@ function Lightbox({ images, startIndex, onClose }) {
           onClick={(e) => e.stopPropagation()}
         >
           <img
-            src={`http://localhost:5000${images[current]}`}
+            src={images[current].startsWith('http') || images[current].startsWith('data:') ? images[current] : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${images[current]}`}
             alt={`Image ${current + 1}`}
             className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl select-none"
             draggable={false}
@@ -334,7 +334,7 @@ function ReplyRow({ reply, commentId, postId, currentUserId, formatDate, onDelet
       <div className={`w-6 h-6 ${reply.user?.role === 'ngo' ? 'bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'} rounded-full flex items-center justify-center flex-shrink-0 font-bold text-[10px] mt-0.5 shadow-sm overflow-hidden`}>
         {reply.user?.profilePicture ? (
           <img 
-            src={reply.user.profilePicture.startsWith('data:') ? reply.user.profilePicture : `http://localhost:5000${reply.user.profilePicture}`} 
+            src={reply.user.profilePicture.startsWith('data:') ? reply.user.profilePicture : (reply.user.profilePicture.startsWith('http') ? reply.user.profilePicture : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${reply.user.profilePicture}`)} 
             alt="" 
             className="w-full h-full object-cover" 
           />
@@ -507,7 +507,7 @@ function CommentRow({ comment, postId, currentUserId, formatDate, onUpdated, onD
           <div className={`w-8 h-8 ${comment.user?.role === 'ngo' ? 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'} rounded-full flex items-center justify-center flex-shrink-0 font-bold shadow-inner text-sm mt-0.5 overflow-hidden`}>
             {comment.user?.profilePicture ? (
               <img 
-                src={comment.user.profilePicture.startsWith('data:') ? comment.user.profilePicture : `http://localhost:5000${comment.user.profilePicture}`} 
+                src={comment.user.profilePicture.startsWith('data:') ? comment.user.profilePicture : (comment.user.profilePicture.startsWith('http') ? comment.user.profilePicture : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${comment.user.profilePicture}`)} 
                 alt="" 
                 className="w-full h-full object-cover" 
               />
@@ -632,7 +632,7 @@ function CommentRow({ comment, postId, currentUserId, formatDate, onUpdated, onD
                   <div className="w-6 h-6 bg-blue-600 dark:bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white overflow-hidden">
                     {user?.profilePicture ? (
                       <img 
-                        src={user.profilePicture.startsWith('data:') ? user.profilePicture : `http://localhost:5000${user.profilePicture}`} 
+                        src={user.profilePicture.startsWith('data:') ? user.profilePicture : (user.profilePicture.startsWith('http') ? user.profilePicture : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${user.profilePicture}`)} 
                         className="w-full h-full object-cover" 
                         alt="" 
                       />
@@ -716,10 +716,9 @@ function StoryImages({ images }) {
             aria-label={`View image ${idx + 1}`}
           >
             <img
-              src={`http://localhost:5000${image}`}
+              src={image.startsWith('http') || image.startsWith('data:') ? image : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${image}`}
               alt={`Impact ${idx + 1}`}
-              className="w-full h-full object-cover border border-gray-100 dark:border-slate-700 rounded-[16px] transition-transform duration-300 group-hover:scale-[1.03]"
-            />
+              className="w-full h-full object-cover border border-gray-100 dark:border-slate-700 rounded-[16px] transition-transform duration-300 group-hover:scale-[1.03]"            />
             {/* Hover overlay */}
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-200 rounded-[16px] flex items-center justify-center">
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/50 rounded-full p-2">
@@ -961,7 +960,7 @@ export default function StoriesPage() {
                       <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 rounded-[14px] flex items-center justify-center border border-blue-100 dark:border-blue-800/30 shadow-sm text-blue-600 dark:text-blue-400 font-black text-xl overflow-hidden">
                         {story.ngo?.profilePicture ? (
                           <img 
-                            src={story.ngo.profilePicture.startsWith('data:') ? story.ngo.profilePicture : `http://localhost:5000${story.ngo.profilePicture}`} 
+                            src={story.ngo.profilePicture.startsWith('data:') ? story.ngo.profilePicture : (story.ngo.profilePicture.startsWith('http') ? story.ngo.profilePicture : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${story.ngo.profilePicture}`)} 
                             alt={story.ngo.organizationName}
                             className="w-full h-full object-cover"
                           />
@@ -1055,7 +1054,7 @@ export default function StoriesPage() {
                           <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 rounded-[14px] flex items-center justify-center flex-shrink-0 shadow-md overflow-hidden">
                             {user?.profilePicture ? (
                               <img 
-                                src={user.profilePicture.startsWith('data:') ? user.profilePicture : `http://localhost:5000${user.profilePicture}`} 
+                                src={user.profilePicture.startsWith('data:') ? user.profilePicture : (user.profilePicture.startsWith('http') ? user.profilePicture : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${user.profilePicture}`)} 
                                 className="w-full h-full object-cover" 
                                 alt="" 
                               />

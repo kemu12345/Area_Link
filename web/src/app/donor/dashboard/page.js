@@ -41,16 +41,18 @@ export default function DonorDashboard() {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+        const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
         const [campaignsRes, donationsRes, impactRes] = await Promise.all([
-          fetch("http://localhost:5000/api/campaigns").then(res => res.ok ? res.json() : { success: false }).catch(() => ({ success: false })),
-          fetch("http://localhost:5000/api/donations/user", { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.ok ? res.json() : { success: false }).catch(() => ({ success: false })),
+          fetch(`${API_URL}/campaigns`).then(res => res.ok ? res.json() : { success: false }).catch(() => ({ success: false })),
+          fetch(`${API_URL}/donations/user`, { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.ok ? res.json() : { success: false }).catch(() => ({ success: false })),
           impactAPI.getAll().catch(() => ({ success: false }))
         ]);
 
         if (campaignsRes.success && campaignsRes.campaigns) {
           const transformed = campaignsRes.campaigns.map(c => ({
             id: c._id,
-            image: c.image ? (c.image.startsWith('http') || c.image.startsWith('data:') ? c.image : `http://localhost:5000${c.image}`) : "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800",
+            image: c.image ? (c.image.startsWith('http') || c.image.startsWith('data:') ? c.image : `${BASE_URL}${c.image}`) : "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800",
             urgency: c.urgency, organization: c.ngo?.organizationName || "NGO", title: c.title, raised: c.raised || 0, goal: c.goal, status: c.status || "Active",
           }));
           setCampaigns(transformed);
@@ -177,7 +179,7 @@ export default function DonorDashboard() {
                   <motion.div key={post._id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + (i * 0.1) }} onClick={() => router.push('/donor/stories')} className="bg-white dark:bg-slate-800 rounded-[24px] shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)] border border-gray-200 dark:border-slate-700/80 p-6 flex flex-col sm:flex-row gap-6 hover:shadow-lg dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition-all duration-300 group cursor-pointer hover:border-blue-200 dark:hover:border-blue-700/70">
                     {post.images && post.images.length > 0 ? (
                         <div className="w-full sm:w-48 h-48 sm:h-auto rounded-xl overflow-hidden relative flex-shrink-0">
-                          <img src={`http://localhost:5000${post.images[0]}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+                          <img src={post.images[0].startsWith('http') || post.images[0].startsWith('data:') ? post.images[0] : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${post.images[0]}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
                         </div>
                     ) : (
                         <div className="w-full sm:w-48 h-48 sm:h-auto rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 text-5xl font-black flex-shrink-0 border border-blue-100 dark:border-blue-800/30">🌍</div>

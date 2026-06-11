@@ -21,14 +21,16 @@ export default function ExploreCampaigns() {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch("http://localhost:5000/api/campaigns");
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
+      const response = await fetch(`${API_URL}/campaigns`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
       if (data.success && data.campaigns) {
         setCampaigns(data.campaigns.map((c) => ({
           id: c._id,
           image: c.image
-            ? (c.image.startsWith("data:") ? c.image : c.image.startsWith("http") ? c.image : `http://localhost:5000${c.image}`)
+            ? (c.image.startsWith("data:") ? c.image : c.image.startsWith("http") ? c.image : `${BASE_URL}${c.image}`)
             : "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800",
           urgency: c.urgency,
           organization: c.ngo?.organizationName || "NGO",

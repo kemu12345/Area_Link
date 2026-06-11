@@ -35,7 +35,8 @@ export default function AdminUsersPage() {
         return;
       }
 
-      const response = await fetch("http://localhost:5000/api/admin/users", {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/admin/users`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       
@@ -75,8 +76,9 @@ export default function AdminUsersPage() {
         return;
       }
 
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
       const response = await fetch(
-        `http://localhost:5000/api/admin/users/${confirmingDelete._id}`,
+        `${API_URL}/admin/users/${confirmingDelete._id}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

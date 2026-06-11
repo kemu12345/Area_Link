@@ -426,7 +426,8 @@ export default function SignupPage() {
 
     try {
       // Send verification email first
-      const response = await fetch("http://localhost:5000/api/auth/send-verification", {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/auth/send-verification`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -74,7 +74,7 @@ export default function NGOCampaignDetailPage() {
   const transformedCampaign = {
     ...campaign,
     image: campaign.image 
-      ? (campaign.image.startsWith('data:') ? campaign.image : (campaign.image.startsWith('http') ? campaign.image : `http://localhost:5000${campaign.image}`))
+      ? (campaign.image.startsWith('data:') ? campaign.image : (campaign.image.startsWith('http') ? campaign.image : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000'}${campaign.image}`))
       : "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800",
     date: new Date(campaign.createdAt).toLocaleDateString(),
     raised: campaign.raised || 0,

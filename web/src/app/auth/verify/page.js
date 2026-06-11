@@ -95,7 +95,8 @@ export default function VerifyPage() {
         }
       }
 
-      const response = await fetch("http://localhost:5000/api/auth/signup-with-verification", {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/auth/signup-with-verification`, {
         method: "POST",
         body: formData,
       });
@@ -137,7 +138,8 @@ export default function VerifyPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/send-verification", {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/auth/send-verification`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

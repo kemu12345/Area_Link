@@ -71,7 +71,8 @@ export default function CreateCampaignPage() {
       if (formData.image) formDataToSend.append("image", formData.image);
 
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:5000/api/campaigns", {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/campaigns`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` }, body: formDataToSend,
       });
 

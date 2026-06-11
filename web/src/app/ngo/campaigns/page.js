@@ -33,7 +33,8 @@ export default function ManageCampaignsPage() {
       setLoading(true);
       try {
         const token = localStorage.getItem("token");
-        const response = await fetch(`http://localhost:5000/api/campaigns?ngoId=${user._id}&page=${page}&limit=${ITEMS_PER_PAGE}`, {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+        const response = await fetch(`${API_URL}/campaigns?ngoId=${user._id}&page=${page}&limit=${ITEMS_PER_PAGE}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await response.json();
@@ -70,7 +71,8 @@ export default function ManageCampaignsPage() {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:5000/api/campaigns/${campaignId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/campaigns/${campaignId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       
       if (data.success) {
@@ -120,7 +122,8 @@ export default function ManageCampaignsPage() {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:5000/api/campaigns/${campaignId}`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const response = await fetch(`${API_URL}/campaigns/${campaignId}`, {
         method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(formData),
       });
       const data = await response.json();

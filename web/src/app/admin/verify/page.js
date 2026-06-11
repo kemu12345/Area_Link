@@ -27,12 +27,15 @@ export default function AdminVerifyPage() {
     fetchPendingNGOs();
   }, [router]);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
+
   const fetchPendingNGOs = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        "http://localhost:5000/api/admin/pending-ngos",
+        `${API_URL}/admin/pending-ngos`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -50,7 +53,7 @@ export default function AdminVerifyPage() {
           panPhoto: ngo.panPhoto
             ? ngo.panPhoto.startsWith("data:")
               ? ngo.panPhoto
-              : `http://localhost:5000${ngo.panPhoto}`
+              : `${BASE_URL}${ngo.panPhoto}`
             : null,
           submittedDate: new Date(ngo.createdAt).toLocaleDateString(),
         }));
@@ -70,7 +73,7 @@ export default function AdminVerifyPage() {
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `http://localhost:5000/api/admin/verify-ngo/${ngo.id}`,
+        `${API_URL}/admin/verify-ngo/${ngo.id}`,
         {
           method: "POST",
           headers: {
