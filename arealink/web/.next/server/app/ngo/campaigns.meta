@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/ngo/layout,_N_T_/ngo/campaigns/layout,_N_T_/ngo/campaigns/page,_N_T_/ngo/campaigns"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/ngo/campaigns/__PAGE__",
+    "/ngo/campaigns",
+    "/ngo",
+    "/_index",
+    "/_head"
+  ]
+}

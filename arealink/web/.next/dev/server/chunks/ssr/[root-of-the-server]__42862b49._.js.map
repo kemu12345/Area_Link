@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 10, "column": 0}, "map": {"version":3,"sources":["file:///Users/kemukafley/Downloads/Week_01/arealink/web/src/app/page.js"],"sourcesContent":["\"use client\";\n\nimport Link from \"next/link\";\n\nexport default function HomePage() {\n  return (\n    <main className=\"min-h-screen flex flex-col items-center justify-center gap-6 bg-slate-50 px-6 text-center\">\n      <h1 className=\"text-4xl font-bold text-slate-900\">AidLink</h1>\n      <p className=\"max-w-xl text-slate-600\">\n        Connect donors with verified NGOs and transparent fundraising campaigns.\n      </p>\n      <div className=\"flex gap-3\">\n        <Link href=\"/auth/login\" className=\"rounded-md bg-blue-600 px-5 py-3 text-white\">\n          Login\n        </Link>\n        <Link href=\"/auth/signup\" className=\"rounded-md border border-slate-300 px-5 py-3 text-slate-900\">\n          Sign up\n        </Link>\n      </div>\n    </main>\n  );\n}\n"],"names":[],"mappings":";;;;;AAEA;AAFA;;;AAIe,SAAS;IACtB,qBACE,iQAAC;QAAK,WAAU;;0BACd,iQAAC;gBAAG,WAAU;0BAAoC;;;;;;0BAClD,iQAAC;gBAAE,WAAU;0BAA0B;;;;;;0BAGvC,iQAAC;gBAAI,WAAU;;kCACb,iQAAC,0LAAI;wBAAC,MAAK;wBAAc,WAAU;kCAA8C;;;;;;kCAGjF,iQAAC,0LAAI;wBAAC,MAAK;wBAAe,WAAU;kCAA8D;;;;;;;;;;;;;;;;;;AAM1G"}}]
+}

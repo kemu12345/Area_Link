@@ -1,0 +1,213 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/donor/campaigns/[id]",
+      "regex": "^/donor/campaigns/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/donor/campaigns/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/donor/campaigns/[id]/payment",
+      "regex": "^/donor/campaigns/([^/]+?)/payment(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/donor/campaigns/(?<nxtPid>[^/]+?)/payment(?:/)?$"
+    },
+    {
+      "page": "/ngo/campaigns/[id]",
+      "regex": "^/ngo/campaigns/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/ngo/campaigns/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/admin/analytics",
+      "regex": "^/admin/analytics(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/analytics(?:/)?$"
+    },
+    {
+      "page": "/admin/campaigns",
+      "regex": "^/admin/campaigns(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/campaigns(?:/)?$"
+    },
+    {
+      "page": "/admin/dashboard",
+      "regex": "^/admin/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/dashboard(?:/)?$"
+    },
+    {
+      "page": "/admin/impact",
+      "regex": "^/admin/impact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/impact(?:/)?$"
+    },
+    {
+      "page": "/admin/users",
+      "regex": "^/admin/users(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/users(?:/)?$"
+    },
+    {
+      "page": "/admin/verify",
+      "regex": "^/admin/verify(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/verify(?:/)?$"
+    },
+    {
+      "page": "/auth/login",
+      "regex": "^/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/login(?:/)?$"
+    },
+    {
+      "page": "/auth/signup",
+      "regex": "^/auth/signup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/signup(?:/)?$"
+    },
+    {
+      "page": "/auth/verify",
+      "regex": "^/auth/verify(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/verify(?:/)?$"
+    },
+    {
+      "page": "/auth/verify/ngo-details",
+      "regex": "^/auth/verify/ngo\\-details(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/verify/ngo\\-details(?:/)?$"
+    },
+    {
+      "page": "/donor/dashboard",
+      "regex": "^/donor/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/donor/dashboard(?:/)?$"
+    },
+    {
+      "page": "/donor/explore",
+      "regex": "^/donor/explore(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/donor/explore(?:/)?$"
+    },
+    {
+      "page": "/donor/profile",
+      "regex": "^/donor/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/donor/profile(?:/)?$"
+    },
+    {
+      "page": "/donor/stories",
+      "regex": "^/donor/stories(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/donor/stories(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/ngo/campaigns",
+      "regex": "^/ngo/campaigns(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/campaigns(?:/)?$"
+    },
+    {
+      "page": "/ngo/campaigns/create",
+      "regex": "^/ngo/campaigns/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/campaigns/create(?:/)?$"
+    },
+    {
+      "page": "/ngo/dashboard",
+      "regex": "^/ngo/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/dashboard(?:/)?$"
+    },
+    {
+      "page": "/ngo/impact",
+      "regex": "^/ngo/impact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/impact(?:/)?$"
+    },
+    {
+      "page": "/ngo/impact/create",
+      "regex": "^/ngo/impact/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/impact/create(?:/)?$"
+    },
+    {
+      "page": "/ngo/profile",
+      "regex": "^/ngo/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ngo/profile(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

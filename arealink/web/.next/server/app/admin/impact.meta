@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/impact/layout,_N_T_/admin/impact/page,_N_T_/admin/impact"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/impact/__PAGE__",
+    "/admin/impact",
+    "/admin",
+    "/_index",
+    "/_head"
+  ]
+}

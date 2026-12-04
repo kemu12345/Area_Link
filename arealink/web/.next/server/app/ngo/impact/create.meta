@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/ngo/layout,_N_T_/ngo/impact/layout,_N_T_/ngo/impact/create/layout,_N_T_/ngo/impact/create/page,_N_T_/ngo/impact/create"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/ngo/impact/create/__PAGE__",
+    "/ngo/impact/create",
+    "/ngo/impact",
+    "/ngo",
+    "/_index",
+    "/_head"
+  ]
+}

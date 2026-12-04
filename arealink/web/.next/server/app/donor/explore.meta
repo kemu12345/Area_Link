@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/donor/layout,_N_T_/donor/explore/layout,_N_T_/donor/explore/page,_N_T_/donor/explore"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/donor/explore/__PAGE__",
+    "/donor/explore",
+    "/donor",
+    "/_index",
+    "/_head"
+  ]
+}

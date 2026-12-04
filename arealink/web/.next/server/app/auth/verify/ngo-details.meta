@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/auth/layout,_N_T_/auth/verify/layout,_N_T_/auth/verify/ngo-details/layout,_N_T_/auth/verify/ngo-details/page,_N_T_/auth/verify/ngo-details"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/auth/verify/ngo-details/__PAGE__",
+    "/auth/verify/ngo-details",
+    "/auth/verify",
+    "/auth",
+    "/_index",
+    "/_head"
+  ]
+}
