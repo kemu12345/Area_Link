@@ -149,7 +149,7 @@ flowchart TD
 
 ## GitHub Commit
 
-Add the commit hash or link after pushing this week's documentation.
+- Commit: https://github.com/kemu12345/Area_Link/commit/16ec358
 
 ## Screenshots
 
