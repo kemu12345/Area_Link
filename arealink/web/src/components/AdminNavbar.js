@@ -15,6 +15,7 @@ export default function AdminNavbar() {
   useEffect(() => {
     const userData = localStorage.getItem("user");
     if (userData) {
+
       setUser(JSON.parse(userData));
     }
   }, []);
@@ -44,14 +45,8 @@ export default function AdminNavbar() {
             href="/admin/dashboard"
             className="flex items-center gap-3 group"
           >
-            <span className="relative inline-flex items-end gap-0 select-none">
-              <span className="text-2xl font-black tracking-tight text-blue-400">
-                Aid
-              </span>
-              <span className="relative text-2xl font-black tracking-tight text-green-400">
-                Link
-                <span className="absolute -bottom-1 left-0 w-full h-0.5 rounded-full bg-gradient-to-r from-blue-400 to-green-400 opacity-60" />
-              </span>
+            <span className="relative inline-flex items-end gap-0 select-none text-2xl font-black tracking-tight text-blue-400">
+              Arealink
             </span>
             <span className="text-blue-500 text-xl font-bold">Admin</span>
           </Link>
@@ -90,7 +85,8 @@ export default function AdminNavbar() {
                   Administrator
                 </span>
                 <span className="text-sm text-gray-200 font-medium">
-                  {user.name}
+                  {user.name
+                    ?.replace(/Aid\s*Link|Area\s*Link/gi, "Arealink")}
                 </span>
               </div>
             )}
